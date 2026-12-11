@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../../core/providers/message_favorites_provider.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 import '../../../core/models/chat_message.dart';
@@ -145,6 +146,7 @@ class MessageListView extends StatefulWidget {
     this.onEditMessage,
     this.onDeleteMessage,
     this.onForkConversation,
+    this.onToggleFavorite,
     this.onSelectMessages,
     this.onSpeakMessage,
     this.suggestions = const <String>[],
@@ -251,6 +253,9 @@ class MessageListView extends StatefulWidget {
   final OnEditMessage? onEditMessage;
   final OnDeleteMessage? onDeleteMessage;
   final OnForkConversation? onForkConversation;
+
+  /// Stars or unstars an assistant reply; null when replies cannot be.
+  final ValueChanged<ChatMessage>? onToggleFavorite;
   final OnSelectMessages? onSelectMessages;
   final OnSpeakMessage? onSpeakMessage;
   final List<String> suggestions;
@@ -957,6 +962,7 @@ class _MessageListViewState extends State<MessageListView> {
           content: toolParts[i].content,
           metadata: toolParts[i].metadata,
           loading: toolParts[i].loading,
+          inputStreaming: toolParts[i].inputStreaming,
           memoToken: identityHashCode(toolParts[i]),
         ),
     ];
@@ -1008,10 +1014,8 @@ class _MessageListViewState extends State<MessageListView> {
       partsArrivalOrdered: message.isStreaming,
       inlineThinkingExpanded: !settings.collapseThinking,
     );
-    bool isPending(TimelineToolRef tool) => _isPendingApproval(
-      conversationId: message.conversationId,
-      toolCallId: tool.providerId,
-    );
+    bool isPending(TimelineToolRef tool) =>
+        _pendingApproval(message, tool) != null;
     var extent = 0.0;
     var visibleBlockCount = 0;
     void addVisible(double height) {
@@ -1072,11 +1076,12 @@ class _MessageListViewState extends State<MessageListView> {
       }
       if (!block.isThinking) continue;
       final collapsed = collapseTimelineSteps(
-        groupBrowserTimelineSteps(
-          block.thinkingSteps,
-          isPendingApproval: isPending,
-        ),
-        collapseThinkingSteps: settings.collapseThinkingSteps,
+        groupTimelineSteps(block.thinkingSteps, isPendingApproval: isPending),
+        collapseThinkingSteps:
+            settings.collapseThinkingSteps &&
+            !block.thinkingSteps.any(
+              (step) => step.tool != null && isPending(step.tool!),
+            ),
       );
       addVisible(
         _estimateVisibleThinkingHeight(
@@ -1084,7 +1089,7 @@ class _MessageListViewState extends State<MessageListView> {
             visibleSteps: collapsed.visibleSteps,
             hiddenCount: collapsed.hiddenCount,
           ),
-          conversationId: message.conversationId,
+          message: message,
           textWidth: textWidth,
           toolImageMaxWidth: toolImageMaxWidth,
           toolImageAspects: toolImageAspects,
@@ -1102,7 +1107,7 @@ class _MessageListViewState extends State<MessageListView> {
 
   double _estimateVisibleThinkingHeight(
     VisibleTimelineBlock visible, {
-    required String conversationId,
+    required ChatMessage message,
     required double textWidth,
     required double toolImageMaxWidth,
     required Map<String, double>? toolImageAspects,
@@ -1124,20 +1129,33 @@ class _MessageListViewState extends State<MessageListView> {
             (settings.showBrowserPageCards
                 ? estimateBrowserGroupBodyHeight(lite: step.browserLite)
                 : 0);
+      } else if (step.workspaceTools != null) {
+        extent += _estimateCollapsedCard;
       } else {
         final tool = step.tool!;
+        final approval = _pendingApproval(message, tool);
+        if (tool.toolName == LocalToolNames.appControl) {
+          extent += estimateAppControlStepExtent(
+            context,
+            data: tool.metadata?['appControl'] as Map?,
+            approval: approval,
+            showSummary: settings.showToolResultSummary,
+            bodyWidth: toolImageMaxWidth,
+            fontScale: fontScale,
+          );
+          continue;
+        }
         extent += _estimateCollapsedCard;
         extent += estimateToolExtraHeight(
           toolName: tool.toolName,
           arguments: tool.arguments,
           content: tool.content,
           metadata: tool.metadata,
+          loading: tool.loading,
+          inputStreaming: tool.inputStreaming,
           showToolResultSummary: settings.showToolResultSummary,
           hideToolResultImages: settings.hideToolResultImages,
-          pendingApproval: _isPendingApproval(
-            conversationId: conversationId,
-            toolCallId: tool.providerId,
-          ),
+          pendingApproval: approval != null,
           textWidth: textWidth,
           imageMaxWidth: toolImageMaxWidth,
           imageAspects: toolImageAspects,
@@ -1161,16 +1179,17 @@ class _MessageListViewState extends State<MessageListView> {
     );
   }
 
-  bool _isPendingApproval({
-    required String conversationId,
-    required String toolCallId,
-  }) {
-    return _approvalForEstimate?.pendingFor(
-          toolCallId: toolCallId,
-          conversationId: conversationId,
-        ) !=
-        null;
-  }
+  ToolApprovalRequest? _pendingApproval(
+    ChatMessage message,
+    TimelineToolRef tool,
+  ) => _approvalForEstimate?.pendingForRunningCall(
+    toolCallId: tool.providerId,
+    conversationId: message.conversationId,
+    toolName: tool.toolName,
+    loading:
+        tool.loading &&
+        (tool.toolName != LocalToolNames.appControl || message.isStreaming),
+  );
 
   double _estimateReasoningStepHeight(
     TimelineReasoningRef reasoning, {
@@ -2622,6 +2641,11 @@ class _MessageListViewState extends State<MessageListView> {
     RetryStatus? retryStatus,
   }) {
     final currentIdx = availableVersions.indexOf(selectedVersion);
+    // A reply still being written has no settled version to return to.
+    final canFavorite =
+        widget.onToggleFavorite != null &&
+        message.role == 'assistant' &&
+        !message.isStreaming;
     return ChatMessageWidget(
       timelineStorage: _timelineStorage.putIfAbsent(
         message.id,
@@ -2715,6 +2739,9 @@ class _MessageListViewState extends State<MessageListView> {
               MessageVersionDeleteScope.current,
             )
           : null,
+      onToggleFavorite: canFavorite
+          ? () => widget.onToggleFavorite!(message)
+          : null,
       onMore: () async {
         final start = ContextHistory.fixedStart(widget.contextOperations);
         final action = await showMessageMoreSheet(
@@ -2725,8 +2752,16 @@ class _MessageListViewState extends State<MessageListView> {
           canSetContextStart:
               widget.onSetContextStart != null && !message.isStreaming,
           isContextStart: start?.anchorGroupId == ContextHistory.group(message),
+          favorite: canFavorite
+              ? context.read<MessageFavoritesProvider?>()?.isFavorite(
+                      message.id,
+                    ) ??
+                    false
+              : null,
         );
-        if (action == MessageMoreAction.setContextStart) {
+        if (action == MessageMoreAction.toggleFavorite) {
+          widget.onToggleFavorite?.call(message);
+        } else if (action == MessageMoreAction.setContextStart) {
           widget.onSetContextStart?.call(message);
         } else if (action == MessageMoreAction.cancelContextStart) {
           if (start != null) widget.onUndoContextOperation?.call(start);

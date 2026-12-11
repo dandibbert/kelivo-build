@@ -211,30 +211,19 @@ void main() {
     },
   );
   test(
-    'store approval and manual release must agree; equal versions never install',
+    'external targets check release.json without querying App Store; equal versions never install',
     () async {
-      var store = '1.3.6';
-      final adapter = _Adapter(
-        (o) => body(
-          jsonEncode(
-            o.uri.host == 'itunes.apple.com'
-                ? {
-                    'results': [
-                      {'version': store},
-                    ],
-                  }
-                : manifestJson,
-          ),
-        ),
-      );
+      final adapter = _Adapter((o) => body(jsonEncode(manifestJson)));
       final source = UpdateSource(_network(adapter));
-      const platform = UpdatePlatform(UpdateTarget.appStore);
-      expect(await source.check(platform, '1.3.5'), isNull);
-      store = '1.3.7';
-      expect((await source.check(platform, '1.3.5'))!.version, store);
-      final count = adapter.requests.length;
-      expect(await source.check(platform, '1.3.7'), isNull);
-      expect(adapter.requests.length, count + 1);
+      for (final target in [UpdateTarget.releasePage, UpdateTarget.appStore]) {
+        final platform = UpdatePlatform(target);
+        expect((await source.check(platform, '1.3.5'))!.version, '1.3.7');
+        expect(await source.check(platform, '1.3.7'), isNull);
+      }
+      expect(
+        adapter.requests.every((o) => o.uri.host == 'kelivo.psycheas.top'),
+        isTrue,
+      );
     },
   );
   test(
