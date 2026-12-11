@@ -98,24 +98,6 @@ class UpdateSource {
     if (UpdateManifest.compareVersions(manifest.version, currentVersion) <= 0) {
       return null;
     }
-    if (platform.target == UpdateTarget.appStore) {
-      final lookup = await _json(
-        Uri.https('itunes.apple.com', '/lookup', {
-          'id': '6752122930',
-          if (country != null && country.length == 2) 'country': country,
-        }),
-      );
-      final results = lookup['results'] as List;
-      if (results.isEmpty) return null;
-      // Only announce an approved release once its corresponding store listing is live.
-      if (UpdateManifest.compareVersions(
-            results.first['version'] as String,
-            manifest.version,
-          ) !=
-          0) {
-        return null;
-      }
-    }
     return manifest;
   }
 

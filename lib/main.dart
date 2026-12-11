@@ -32,6 +32,7 @@ import 'core/services/linux_window_service.dart';
 import 'desktop/desktop_tray_controller.dart';
 import 'desktop/windows_paste_fix.dart';
 import 'shared/text_input/android_ime_selection.dart';
+import 'shared/text_input/desktop_ime_connection.dart';
 // import 'package:logging/logging.dart' as logging;
 // Theme is now managed in SettingsProvider
 import 'theme/theme_factory.dart';
@@ -45,6 +46,7 @@ import 'core/providers/mcp_provider.dart';
 import 'core/providers/tts_provider.dart';
 import 'core/providers/asr_provider.dart';
 import 'core/providers/assistant_provider.dart';
+import 'core/providers/message_favorites_provider.dart';
 import 'features/search/controllers/conversation_search_controller.dart';
 import 'core/providers/tag_provider.dart';
 import 'core/providers/update_provider.dart';
@@ -995,6 +997,10 @@ class MyApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(
+          create: (_) =>
+              MessageFavoritesProvider(databaseLease.chatRepository.favorites),
+        ),
+        ChangeNotifierProvider(
           create: (ctx) {
             final assistants = ctx.read<AssistantProvider>();
             DesktopSidePanelController.instance.bindPreferences(
@@ -1041,16 +1047,6 @@ class MyApp extends StatelessWidget {
           create: (_) => MemoryProviderV2(
             repository: MemoryRepository(businessPreferences),
             chatRepository: databaseLease.chatRepository,
-          ),
-        ),
-        ChangeNotifierProvider(
-          create: (ctx) => ContextUsageService(
-            chatService: ctx.read<ChatService>(),
-            settings: ctx.read<SettingsProvider>(),
-            assistants: ctx.read<AssistantProvider>(),
-            instructions: ctx.read<InstructionInjectionProvider>(),
-            worldBooks: ctx.read<WorldBookProvider>(),
-            memories: ctx.read<MemoryProviderV2>(),
           ),
         ),
         ChangeNotifierProvider(
@@ -1131,6 +1127,17 @@ class MyApp extends StatelessWidget {
             workspaceRuntime: ctx.read<WorkspaceRuntimeProvider>(),
             environment: ctx.read<EnvironmentProvider>(),
             workspaces: ctx.read<WorkspaceProvider>(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (ctx) => ContextUsageService(
+            chatService: ctx.read<ChatService>(),
+            settings: ctx.read<SettingsProvider>(),
+            assistants: ctx.read<AssistantProvider>(),
+            instructions: ctx.read<InstructionInjectionProvider>(),
+            worldBooks: ctx.read<WorldBookProvider>(),
+            memories: ctx.read<MemoryProviderV2>(),
+            toolChanges: ctx.read<McpProvider>(),
           ),
         ),
         ProxyProvider<_WorkspaceStackHolder, EnvironmentManager?>(
@@ -1554,14 +1561,15 @@ class MyApp extends StatelessWidget {
                       ),
                     ),
                   );
+                  final inputScope = DesktopImeConnection.wrap(appWithOverlays);
                   // Enforce app font as a default across the tree for Texts without explicit family
                   return AnnotatedRegion<SystemUiOverlayStyle>(
                     value: overlay,
                     child: effectiveAppFont == null
-                        ? appWithOverlays
+                        ? inputScope
                         : DefaultTextStyle.merge(
                             style: TextStyle(fontFamily: effectiveAppFont),
-                            child: appWithOverlays,
+                            child: inputScope,
                           ),
                   );
                 },

@@ -4,6 +4,8 @@ import 'dart:io';
 import "../../../support/business_test_harness.dart";
 import 'package:Kelivo/core/providers/assistant_provider.dart';
 import 'package:Kelivo/core/providers/user_provider.dart';
+import 'package:Kelivo/core/providers/message_favorites_provider.dart';
+import 'package:Kelivo/features/favorites/pages/message_favorites_page.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/providers/update_provider.dart';
 import 'package:Kelivo/core/providers/backup_reminder_provider.dart';
@@ -12,6 +14,9 @@ import 'package:Kelivo/core/services/chat/chat_service.dart';
 import 'package:Kelivo/core/models/conversation.dart';
 import 'package:Kelivo/core/models/sidebar_layout.dart';
 import 'package:Kelivo/features/home/widgets/side_drawer.dart';
+import 'package:Kelivo/features/home/widgets/mobile_sidebar_entries.dart';
+import 'package:Kelivo/features/home/widgets/mobile_sidebar_profile_sheet.dart';
+import 'package:Kelivo/features/home/widgets/sidebar_user_bar.dart';
 import 'package:Kelivo/features/search/controllers/conversation_search_controller.dart';
 import 'package:Kelivo/features/search/pages/conversation_search_page.dart';
 import 'package:Kelivo/features/search/widgets/conversation_search_list.dart';
@@ -21,6 +26,7 @@ import 'package:Kelivo/shared/animations/status_animation.dart';
 import 'package:Kelivo/shared/animations/widgets.dart';
 import 'package:Kelivo/shared/widgets/interactive_drawer.dart';
 import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:Kelivo/shared/widgets/snackbar.dart';
 import 'package:Kelivo/shared/widgets/visible_route_theme.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
@@ -125,6 +131,17 @@ class _TestChatService extends ChatService {
   }
 }
 
+class _CopyChatService extends _TestChatService {
+  final requests = <String, Completer<Conversation?>>{};
+
+  @override
+  Future<Conversation?> duplicateConversation(String id) {
+    final request = Completer<Conversation?>();
+    requests[id] = request;
+    return request.future;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -184,6 +201,7 @@ void main() {
     TagProvider? tagProvider,
     InteractiveDrawerController? mobileDrawer,
     SettingsProvider? settingsProvider,
+    MessageFavoritesProvider? favorites,
     FutureOr<void> Function(String id, {bool closeDrawer})?
     onSelectConversation,
     Future<void> Function(String, String, String?)? onOpenSearchResult,
@@ -205,6 +223,7 @@ void main() {
     Widget materialFor(Locale currentLocale, Set<String> loadingIds) {
       return MaterialApp(
         locale: currentLocale,
+        builder: (_, child) => AppSnackBarOverlay(child: child!),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: mobileDrawer != null
@@ -285,6 +304,7 @@ void main() {
               create: (_) => TagProvider(preferences: tagPrefs),
             ),
           ChangeNotifierProvider(create: (_) => UpdateProvider()),
+          if (favorites != null) ChangeNotifierProvider.value(value: favorites),
           ChangeNotifierProvider(
             create: (context) => ConversationSearchController(
               chatService: context.read<ChatService>(),
@@ -316,6 +336,70 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 400));
   }
+
+  testWidgets(
+    'copy menu shows the result when duplication finishes',
+    (tester) async {
+      final service = _CopyChatService();
+      services.add(service);
+      await tester.runAsync(service.init);
+      final source = Conversation(title: 'Original topic');
+      service.seedConversationsForTest([source]);
+      await pumpDrawer(tester, service);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SideDrawer)),
+      )!;
+
+      Future<void> checkCopy(
+        void Function(Completer<Conversation?>) finish,
+        String expected, {
+        bool removeDrawer = false,
+      }) async {
+        final tile = find.text(source.title);
+        if (defaultTargetPlatform == TargetPlatform.macOS) {
+          await tester.tap(tile, buttons: kSecondaryMouseButton);
+        } else {
+          await tester.longPress(tile);
+        }
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.sideDrawerMenuCopy));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.sideDrawerCopySucceeded), findsNothing);
+        expect(find.text(l10n.sideDrawerCopyFailed), findsNothing);
+
+        if (removeDrawer) {
+          Navigator.of(tester.element(tile)).pushReplacement<void, void>(
+            MaterialPageRoute(builder: (_) => const Scaffold()),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(SideDrawer), findsNothing);
+        }
+        finish(service.requests.remove(source.id)!);
+        await tester.pumpAndSettle();
+        expect(find.text(expected), findsOneWidget);
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+      }
+
+      await checkCopy(
+        (request) => request.complete(Conversation(title: 'Copied topic')),
+        l10n.sideDrawerCopySucceeded,
+      );
+      await checkCopy(
+        (request) => request.complete(null),
+        l10n.sideDrawerCopyFailed,
+      );
+      await checkCopy(
+        (request) => request.completeError(StateError('copy failed')),
+        l10n.sideDrawerCopyFailed,
+        removeDrawer: true,
+      );
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
+  );
 
   Finder assistantLoadingDots(String name) => find.descendant(
     of: find.ancestor(of: find.text(name), matching: find.byType(IosCardPress)),
@@ -1787,6 +1871,125 @@ void main() {
     });
   });
 
+  testWidgets('the navigation list omits an empty shortcuts section', (
+    tester,
+  ) async {
+    final service = createService();
+    late SettingsProvider settings;
+    await tester.runAsync(() async {
+      await service.init();
+      settings = SettingsProvider(createBusinessTestPreferences());
+      await settings.loaded;
+      await settings.setMobileSidebarLayout(SidebarPreset.navigation.layout);
+      await settings.setMobileSidebarEntries({
+        for (final entry in defaultMobileSidebarEntries.keys)
+          entry: SidebarVisibility.hidden,
+      });
+      await settings.setShowSidebarCustomizeInMore(false);
+    });
+    addTearDown(settings.dispose);
+    final drawer = InteractiveDrawerController();
+    addTearDown(drawer.dispose);
+    await pumpDrawer(
+      tester,
+      service,
+      mobileDrawer: drawer,
+      settingsProvider: settings,
+    );
+    await drawer.open();
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(SideDrawer)))!;
+    expect(find.byType(MobileSidebarEntries), findsNothing);
+    expect(
+      find.text(l10n.conversationSearchHint).hitTestable(),
+      findsOneWidget,
+    );
+    await tester.runAsync(() => settings.setShowSidebarCustomizeInMore(true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.sidebarMore));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.sidebarCustomize).hitTestable(), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets(
+    'mobile profile keeps the nickname and avatar in sync with the sidebar',
+    (tester) async {
+      final service = createService();
+      await tester.runAsync(service.init);
+      final drawer = InteractiveDrawerController();
+      addTearDown(drawer.dispose);
+      await pumpDrawer(tester, service, mobileDrawer: drawer);
+      await drawer.open();
+      await tester.pumpAndSettle();
+      final bar = find.byType(SidebarUserBar);
+      final context = tester.element(bar);
+      final user = context.read<UserProvider>();
+      final l10n = AppLocalizations.of(context)!;
+      await tester.tap(
+        find.descendant(of: bar, matching: find.byType(SidebarUserAvatar)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.sideDrawerProfileTitle), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '👩‍💻A');
+      await tester.pump();
+      expect(user.name, '👩‍💻A');
+      expect(find.text('2/24'), findsOneWidget);
+
+      await tester.tap(find.text(l10n.sideDrawerChangeAvatarHint));
+      await tester.pumpAndSettle();
+      for (final label in [
+        l10n.sideDrawerChooseImage,
+        l10n.sideDrawerChooseEmoji,
+        l10n.sideDrawerEnterLink,
+        l10n.sideDrawerImportFromQQ,
+        l10n.sideDrawerReset,
+      ]) {
+        expect(find.text(label).hitTestable(), findsOneWidget);
+      }
+      await tester.tap(find.text(l10n.sideDrawerChooseEmoji));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(AlertDialog);
+      await tester.enterText(
+        find.descendant(of: dialog, matching: find.byType(TextField)),
+        '🍋',
+      );
+      await tester.pump();
+      await tester.tap(
+        find.descendant(of: dialog, matching: find.text(l10n.sideDrawerSave)),
+      );
+      await tester.pumpAndSettle();
+      expect(user.avatarValue, '🍋');
+      expect(find.text(l10n.sideDrawerProfileTitle), findsOneWidget);
+      await tester.tap(find.text(l10n.homePageDone));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: bar, matching: find.text(user.name)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        user.name,
+      );
+      // A responsive layout change can dispose the drawer behind this sheet.
+      final profile = tester.element(find.text(l10n.sideDrawerProfileTitle));
+      Navigator.of(profile).replaceRouteBelow<void>(
+        anchorRoute: ModalRoute.of(profile)!,
+        newRoute: MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      );
+      await tester.pumpAndSettle();
+      expect(context.mounted, isFalse);
+      await tester.tap(find.text(l10n.sideDrawerChangeAvatarHint));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.sideDrawerReset));
+      await tester.pumpAndSettle();
+      expect(user.avatarValue, isNull);
+      await tester.tap(find.text(l10n.homePageDone));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('the mobile sidebar capsule opens search and a chosen topic '
       'closes the drawer', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
@@ -1869,6 +2072,84 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
+  });
+
+  testWidgets('the star beside the sidebar search opens the favorites list', (
+    tester,
+  ) async {
+    final service = createService();
+    late final MessageFavoritesProvider favorites;
+    await tester.runAsync(() async {
+      await service.init();
+      favorites = MessageFavoritesProvider(
+        service.chatRepositoryOrNull!.favorites,
+      );
+    });
+    addTearDown(favorites.dispose);
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      final drawer = InteractiveDrawerController();
+      addTearDown(drawer.dispose);
+      await pumpDrawer(
+        tester,
+        service,
+        mobileDrawer: drawer,
+        favorites: favorites,
+      );
+      await drawer.open();
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SideDrawer)),
+      )!;
+      // History and favorites share the row with the search capsule.
+      final history = find.bySemanticsLabel(l10n.sideDrawerHistory);
+      final star = find.bySemanticsLabel(l10n.messageFavoritesTitle);
+      final capsule = find.text(l10n.conversationSearchHint);
+      expect(tester.getCenter(star).dy, tester.getCenter(history).dy);
+      expect(tester.getCenter(star).dy, tester.getCenter(capsule).dy);
+      expect(
+        tester.getTopLeft(star).dx,
+        greaterThan(tester.getCenter(history).dx),
+      );
+
+      await tester.tap(star);
+      await settle();
+      expect(find.byType(MessageFavoritesPage), findsOneWidget);
+      expect(find.text(l10n.messageFavoritesEmptyTitle), findsOneWidget);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+
+    await asDesktop(() async {
+      await pumpDrawer(
+        tester,
+        service,
+        desktopTopicsOnly: false,
+        favorites: favorites,
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SideDrawer)),
+      )!;
+      expect(find.byTooltip(l10n.sideDrawerHistory), findsOneWidget);
+      await tester.tap(find.byTooltip(l10n.messageFavoritesTitle));
+      await settle();
+      // Desktop gets a panel, never a page or a bottom sheet.
+      expect(find.byType(MessageFavoritesPage), findsNothing);
+      expect(find.text(l10n.messageFavoritesEmptyTitle), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.messageFavoritesEmptyTitle), findsNothing);
+    });
   });
 
   testWidgets('desktop search keeps its height when switching between the '
