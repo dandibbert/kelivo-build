@@ -81,7 +81,7 @@ class UpdateSource {
     return jsonDecode(text) as Map<String, dynamic>;
   }
 
-  Future<UpdateManifest?> check(
+  Future<({UpdateManifest? available, UpdateManifest? current})> check(
     UpdatePlatform platform,
     String currentVersion, {
     String? country,
@@ -95,10 +95,16 @@ class UpdateSource {
             }),
           );
     final manifest = UpdateManifest.fromJson(json);
-    if (UpdateManifest.compareVersions(manifest.version, currentVersion) <= 0) {
-      return null;
+    const unavailable = (available: null, current: null);
+    final comparison = UpdateManifest.compareVersions(
+      manifest.version,
+      currentVersion,
+    );
+    if (comparison < 0) return unavailable;
+    if (comparison == 0) {
+      return (available: null, current: manifest);
     }
-    return manifest;
+    return (available: manifest, current: null);
   }
 
   Future<int> packageSize(List<Uri> urls) async {

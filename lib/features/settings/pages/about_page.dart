@@ -486,6 +486,7 @@ class _AboutPageState extends State<AboutPage> {
                         ],
                       ),
                     ),
+                    const InstalledReleaseNotesButton(),
                   ],
                 ),
               ),

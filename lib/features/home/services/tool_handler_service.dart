@@ -1,3 +1,4 @@
+import '../../../core/services/subagent/delegation.dart';
 import '../../../core/models/usage_event.dart';
 import '../../../utils/kelivo_file_uri.dart';
 import '../../../core/services/api/request_image_context.dart';
@@ -318,6 +319,13 @@ class ToolHandlerService {
     }
   }
 
+  static bool _restrictedInSubtask(String name) =>
+      name == Delegation.name ||
+      name == LocalToolNames.askUser ||
+      name == LocalToolNames.textToSpeech ||
+      MemoryTools.writeToolNames.contains(name) ||
+      MemoryTools.legacyToolNames.contains(name);
+
   List<Map<String, dynamic>> buildToolDefinitions(
     SettingsProvider settings,
     Assistant? assistant,
@@ -325,6 +333,7 @@ class ToolHandlerService {
     String modelId,
     bool hasBuiltInSearch, {
     required bool Function(String providerKey, String modelId) isToolModel,
+    Iterable<String>? delegationModels,
     McpToolRouteSnapshot? mcpRouteSnapshot,
     WorkspaceToolContext? workspaceContext,
     String? conversationId,
@@ -381,11 +390,7 @@ class ToolHandlerService {
       LocalToolsService.buildToolDefinitions(
         assistant: assistant,
         supportsTools: supportsTools,
-        imageReferenceLimit: imageModel?.capabilities
-            .referenceLimits(const {})
-            .max,
-        minimumImageReferences:
-            imageModel?.capabilities.referenceLimits(const {}).min ?? 0,
+        imageCapabilities: imageModel?.capabilities,
       ).where(
         (definition) =>
             (definition['function'] as Map)['name'] !=
@@ -428,6 +433,28 @@ class ToolHandlerService {
         toolDefs.add(ViewImageTool.withHistory());
       } else {
         toolDefs[index] = ViewImageTool.withHistory(toolDefs[index]);
+      }
+    }
+
+    final owner = conversationId == null
+        ? null
+        : contextProvider.read<ChatService?>()?.getConversation(conversationId);
+    if (owner?.subagent != null) {
+      toolDefs.removeWhere(
+        (t) => _restrictedInSubtask(t['function']['name'] as String),
+      );
+    } else if (supportsTools && Delegation.canDelegate(assistant, owner)) {
+      final roster = Delegation.roster(
+        assistant!,
+        contextProvider.read<AssistantProvider>().assistants,
+      );
+      if (roster.isNotEmpty) {
+        toolDefs.add(
+          Delegation.definition(
+            roster.keys,
+            models: delegationModels ?? Delegation.modelChoices(settings).keys,
+          ),
+        );
       }
     }
 
@@ -575,20 +602,43 @@ class ToolHandlerService {
       return '${name}_${DateTime.now().microsecondsSinceEpoch}';
     }
 
-    ToolCallPermission permissionFor(String name, String? toolCallId) =>
-        ToolCallPermission(
-          toolName: name,
-          toolCallId: approvalIdFor(name, toolCallId),
-          conversationId: conversationId,
-          assistantId: assistant?.id,
-          approvals: approvalService,
-          stateChanges: permissionChat,
-          readState: () => permissionChat != null && conversationId != null
-              ? ConversationToolPermissions.forChat(
-                  permissionChat,
-                ).read(conversationId)
-              : ToolPermissionState(assistantId: assistant?.id),
-        );
+    ToolCallPermission permissionFor(String name, String? toolCallId) {
+      final calendarChange = CalendarEventChange.handles(name);
+      final chat = permissionChat;
+      final owner = calendarChange && chat != null && conversationId != null
+          ? chat.getConversation(conversationId)?.assistantId
+          : assistant?.id;
+      return ToolCallPermission(
+        toolName: name,
+        toolCallId: approvalIdFor(name, toolCallId),
+        conversationId: conversationId,
+        assistantId: owner,
+        approvals: approvalService,
+        stateChanges: calendarChange
+            ? Listenable.merge([chat, assistantProvider])
+            : chat,
+        isEnabled: calendarChange
+            ? () =>
+                  DeviceLocalTools.calendarSupported &&
+                  assistant != null &&
+                  assistant.localToolIds.contains(name) &&
+                  assistantProvider.resolveConversationAssistant(owner)?.id ==
+                      assistant.id &&
+                  assistantProvider
+                          .getById(assistant.id)
+                          ?.localToolIds
+                          .contains(name) ==
+                      true &&
+                  (RequestToolDeclarations.current == null ||
+                      RequestToolDeclarations.current!.advertisedName(name) !=
+                          null)
+            : null,
+        readState: () => chat != null && conversationId != null
+            ? ConversationToolPermissions.forChat(chat).read(conversationId)
+            : ToolPermissionState(assistantId: assistant?.id),
+      );
+    }
+
     Future<Object?> approveAndExecuteMcp(
       String name,
       Map<String, dynamic> args,
@@ -654,6 +704,15 @@ class ToolHandlerService {
         assistant?.localToolIds.contains(LocalToolNames.askUser) ?? false;
 
     return (name, args, {toolCallId}) async {
+      if (conversationId != null &&
+          permissionChat?.getConversation(conversationId)?.subagent != null &&
+          _restrictedInSubtask(name)) {
+        return _toolError(
+          error: 'tool_disabled',
+          message: 'This tool is unavailable in a subtask.',
+          tool: name,
+        );
+      }
       final permission = permissionFor(name, toolCallId);
       Future<Object?> execute() async {
         try {
@@ -780,6 +839,7 @@ class ToolHandlerService {
             }
             Future<ClientToolResult> run() => imageGeneration.run(
               args,
+              defaults: assistant?.imageToolDefaults ?? const {},
               conversationId: conversationId,
               context: imageContext,
               enabled: enabled,
@@ -927,6 +987,9 @@ class ToolHandlerService {
             return memoryResult;
           }
 
+          if (CalendarEventChange.handles(name)) {
+            return await CalendarEventChange.run(permission, args);
+          }
           // Full access skips only the ordinary execution prompt.
           if (LocalToolNames.requiresUserApproval.contains(name)) {
             final current = assistant == null

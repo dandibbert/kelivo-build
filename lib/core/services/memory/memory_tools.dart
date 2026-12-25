@@ -5,6 +5,7 @@ import '../../models/assistant.dart';
 import '../../models/memory_entry.dart';
 import '../../models/user_profile_field.dart';
 import '../chat/chat_service.dart';
+import '../subagent/delegation.dart';
 import 'memory_block_builder.dart';
 import 'memory_prompts.dart';
 import 'memory_repository.dart';
@@ -880,11 +881,18 @@ abstract final class MemoryTools {
 
     final scoped =
         filterConversationId != null && filterConversationId.isNotEmpty;
+    final parentId = conversationId == null
+        ? null
+        : chatService.getConversation(conversationId)?.subagent?['parent']
+              as String?;
+    if (parentId != null && filterConversationId == parentId) {
+      return jsonEncode({'query': query, 'results': <Map<String, dynamic>>[]});
+    }
     final matches = await chatService.searchConversationMatches(
       tokens: tokens,
       limit: limit * 8,
       conversationId: scoped ? filterConversationId : null,
-      excludeConversationId: scoped ? null : conversationId,
+      excludeConversationId: parentId ?? (scoped ? null : conversationId),
       assistantId: assistantId,
     );
 
@@ -899,6 +907,7 @@ abstract final class MemoryTools {
       final summary = conv?.summary?.trim();
       results.add({
         'conversationId': m.conversationId,
+        if (role == 'user') 'messageId': m.messageId,
         'title': m.conversationTitle,
         if (summary != null && summary.isNotEmpty) 'summary': summary,
         'role': role,

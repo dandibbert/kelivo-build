@@ -1622,12 +1622,15 @@ class ToolApprovalActions extends StatelessWidget {
                 Icon(icon, size: 14, color: foreground),
                 const SizedBox(width: 5),
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: AppFontWeights.semibold,
-                  color: foreground,
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: AppFontWeights.semibold,
+                    color: foreground,
+                  ),
                 ),
               ),
             ],
@@ -1669,18 +1672,23 @@ class ToolApprovalActions extends StatelessWidget {
                           conversationId: request.conversationId,
                         ),
                       ),
-                      ActionSheetItem(
-                        key: fullAccessKey,
-                        icon: Lucide.ShieldAlert,
-                        label: l10n.toolApprovalSwitchToFullAccess,
-                        onTap: () => unawaited(
-                          setToolPermissionFromUi(
+                      if (request.allowFullAccess)
+                        ActionSheetItem(
+                          key: fullAccessKey,
+                          icon: Lucide.ShieldAlert,
+                          label: l10n.toolApprovalSwitchToFullAccess,
+                          subtitle: fullAccessScopeHint(
                             context,
                             conversationId,
-                            ToolPermissionMode.fullAccess,
+                          ),
+                          onTap: () => unawaited(
+                            setToolPermissionFromUi(
+                              context,
+                              conversationId,
+                              ToolPermissionMode.fullAccess,
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 );
@@ -1688,27 +1696,36 @@ class ToolApprovalActions extends StatelessWidget {
             ),
           ),
         ),
-        const Spacer(),
-        button(
-          key: denyKey,
-          label: l10n.workspaceToolDeny,
-          background: _workspaceTonalFill(context),
-          foreground: fg.strong,
-          onTap: () => approvals.deny(
-            request.toolCallId,
-            conversationId: request.conversationId,
-          ),
-        ),
         const SizedBox(width: 8),
-        button(
-          key: allowKey,
-          label: l10n.workspaceToolApprove,
-          icon: Lucide.Check,
-          background: fg.accent,
-          foreground: onAccent,
-          onTap: () => approvals.approve(
-            request.toolCallId,
-            conversationId: request.conversationId,
+        Expanded(
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              button(
+                key: denyKey,
+                label: l10n.workspaceToolDeny,
+                background: _workspaceTonalFill(context),
+                foreground: fg.strong,
+                onTap: () => approvals.deny(
+                  request.toolCallId,
+                  conversationId: request.conversationId,
+                ),
+              ),
+              button(
+                key: allowKey,
+                label: l10n.workspaceToolApprove,
+                icon: Lucide.Check,
+                background: fg.accent,
+                foreground: onAccent,
+                onTap: () => approvals.approve(
+                  request.toolCallId,
+                  conversationId: request.conversationId,
+                ),
+              ),
+            ],
           ),
         ),
       ],

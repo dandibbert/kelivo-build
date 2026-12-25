@@ -48,22 +48,44 @@ bool plainRequestBelowThreshold(Map<String, dynamic> body, double threshold) {
 Future<int> estimateSentRequestTotal(
   List<int> bodyBytes,
   ProviderKind kind,
-  int outputBytes,
-) => Isolate.run(
-  () =>
-      _estimateWireInput(
-        jsonDecode(utf8.decode(bodyBytes)) as Map<String, dynamic>,
-        kind,
-      ) +
-      estimateTokensFromBytes(outputBytes),
-);
+  int outputBytes, {
+  RequestTokenProjection? projection,
+}) =>
+    projection?.estimateTotal(outputBytes) ??
+    Isolate.run(
+      () =>
+          _estimateWireInput(
+            jsonDecode(utf8.decode(bodyBytes)) as Map<String, dynamic>,
+            kind,
+          ) +
+          estimateTokensFromBytes(outputBytes),
+    );
 
 /// Counts the actual wire projection, including tools, but never tokenizes
 /// base64 image bytes as text. Call after the existing image planner.
 int estimateRequestInput(Map<String, dynamic> body, ProviderKind kind) =>
     _estimateWireInput(RequestHistoryContext.stripSources(body), kind);
 
-int _estimateWireInput(Map<String, dynamic> wire, ProviderKind kind) {
+int _estimateWireInput(Map<String, dynamic> wire, ProviderKind kind) =>
+    projectRequestTokens(wire, kind).tokens;
+
+/// A small, media-free copy for providers that may omit usage. Only encode
+/// and count the remaining text if the response actually needs an estimate.
+class RequestTokenProjection {
+  const RequestTokenProjection._(this._input, this._imageTokens);
+  final Map<String, dynamic> _input;
+  final int _imageTokens;
+
+  int get tokens => estimateTokens(jsonEncode(_input)) + _imageTokens;
+
+  Future<int> estimateTotal(int outputBytes) =>
+      Isolate.run(() => tokens + estimateTokensFromBytes(outputBytes));
+}
+
+RequestTokenProjection projectRequestTokens(
+  Map<String, dynamic> wire,
+  ProviderKind kind,
+) {
   var images = 0;
   dynamic countable(dynamic value) {
     if (value is List) return value.map(countable).toList();
@@ -86,6 +108,8 @@ int _estimateWireInput(Map<String, dynamic> wire, ProviderKind kind) {
     }
     if ((inline is Map && inline['data'] is String) ||
         type == 'input_audio' ||
+        type == 'input_video_reference' ||
+        type == 'video_read_call_output' ||
         type == 'input_file' ||
         (type == 'file' && value['file'] is Map) ||
         (type == 'document' &&
@@ -116,7 +140,7 @@ int _estimateWireInput(Map<String, dynamic> wire, ProviderKind kind) {
     ])
       if (wire[key] != null) key: countable(wire[key]),
   };
-  return estimateTokens(jsonEncode(input)) + images * estimateImageTokens(kind);
+  return RequestTokenProjection._(input, images * estimateImageTokens(kind));
 }
 
 /// Read the provider-normalized output reservation from the actual request.

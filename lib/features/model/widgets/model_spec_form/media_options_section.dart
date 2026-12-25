@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/models/media_creation.dart';
+import '../../../../core/services/media/media_adapter.dart';
 import '../../../../core/services/media/media_request.dart';
 import '../../../../core/services/media/media_adapter_resolver.dart';
 import '../../../../core/services/media/adapters/openai_videos.dart';
@@ -36,6 +37,7 @@ class MediaOptionsSection extends StatelessWidget {
     final defaults = controller.mediaDefaults;
     final minReferences = defaults.referenceLimits(const {}).min;
     final video = controller.mediaMode == MediaMode.video;
+    final automatic = controller.automaticMediaAdapter;
     final known = controller.hasMediaModelData;
     final statusColor = known ? colors.primary : context.appColors.warning;
     final first = caps.frameRoles.isNotEmpty;
@@ -104,7 +106,7 @@ class MediaOptionsSection extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _protocolSelector(context, l10n),
+                  _protocolSelector(context, l10n, automatic),
                   if ((controller.mediaProtocol == MediaApiProtocol.auto ||
                           controller.mediaProtocol ==
                               MediaApiProtocol.arkVideo) &&
@@ -193,17 +195,24 @@ class MediaOptionsSection extends StatelessWidget {
                       controller.setMediaValue('sizes', values),
                 ),
               ),
-            _Field(
-              title: l10n.creationMaxPerRequest,
-              help: l10n.creationMaxPerRequestHelp,
-              child: _Count(
-                value: caps.maxPerRequest,
-                maximum: defaults.configurableOutputs,
-                minimum: 1,
-                onChanged: (value) =>
-                    controller.setMediaValue('maxPerRequest', value),
+            if (caps.variableImageCount)
+              _Field(
+                title: l10n.creationCountLabel,
+                help: l10n.creationGeminiCountHelp,
+                child: Text(l10n.creationAuto),
+              )
+            else
+              _Field(
+                title: l10n.creationMaxPerRequest,
+                help: l10n.creationMaxPerRequestHelp,
+                child: _Count(
+                  value: caps.maxPerRequest,
+                  maximum: defaults.configurableOutputs,
+                  minimum: 1,
+                  onChanged: (value) =>
+                      controller.setMediaValue('maxPerRequest', value),
+                ),
               ),
-            ),
           ],
           if (!video || defaults.usesReferenceImages)
             _Field(
@@ -338,9 +347,12 @@ class MediaOptionsSection extends StatelessWidget {
     );
   }
 
-  Widget _protocolSelector(BuildContext context, AppLocalizations l10n) {
+  Widget _protocolSelector(
+    BuildContext context,
+    AppLocalizations l10n,
+    MediaAdapter? automatic,
+  ) {
     final selected = controller.mediaProtocol;
-    final automatic = controller.automaticMediaAdapter;
     final name = MediaAdapterResolver.protocolName(
       automatic,
       controller.apiModelIdController.text.trim(),

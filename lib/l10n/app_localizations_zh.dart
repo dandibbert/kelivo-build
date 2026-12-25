@@ -327,7 +327,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String storageSpaceDeleteUploadsConfirmMessage(int count) {
-    return '删除 $count 个项目及其对应的会话附件副本？删除后，聊天记录中的这些附件将无法使用。';
+    return '删除选中的 $count 个附件及其会话副本？所有相关对话都会保留文字，并将这些附件标为已删除。其他功能仍需使用的附件会保留。';
   }
 
   @override
@@ -2561,6 +2561,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageMoreSheetRenderWebView => '网页视图渲染';
 
   @override
+  String get messageMoreSheetRegenerateSpeech => '重新生成语音';
+
+  @override
+  String get ttsNoReadableText => '这条回复没有可朗读的文字。';
+
+  @override
   String get messageMoreSheetNotImplemented => '暂未实现';
 
   @override
@@ -4005,6 +4011,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modelSpecFormAudioMode => '音频';
 
   @override
+  String modelSpecFormRelayAudioTitle(String host) {
+    return '允许将音频发送给 $host 吗？';
+  }
+
+  @override
+  String get modelSpecFormRelayAudioMessage =>
+      '使用此模型时，当前消息和聊天记录中的音频附件都会发送给这家第三方服务商。此功能仍在实验阶段，服务商可能不支持，也可能额外收费。请仅在信任该服务商时开启。';
+
+  @override
   String get modelSpecFormVideoMode => '视频';
 
   @override
@@ -4270,7 +4285,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modelSpecFormMaxOutput => '最大输出';
 
   @override
-  String get modelSpecFormPricingSection => '定价 / 1M';
+  String get modelSpecFormPricingSection => '定价';
+
+  @override
+  String get modelSpecFormPerRequestHint => '每次模型请求按固定单价计费。使用工具时，一条回复可能需要多次请求。';
 
   @override
   String get modelSpecFormPricingInput => '输入';
@@ -4283,6 +4301,151 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelSpecFormPricingCacheWrite => '缓存写入';
+
+  @override
+  String get modelSpecFormAddPriceTier => '添加价格档位';
+
+  @override
+  String get modelSpecFormRemovePriceTier => '移除价格档位';
+
+  @override
+  String get modelSpecFormTierThreshold => '输入超过（Token）';
+
+  @override
+  String get modelSpecFormTierHint =>
+      '每次请求按输入量超过的最高阈值整笔计费。输入量包含缓存读写。缓存价格留空时，按该档输入价估算。';
+
+  @override
+  String get modelSpecFormInvalidPriceTier =>
+      '各档阈值须为不重复的正整数。请填写基础档和每个档位的输入、输出价格，价格不能为负数。';
+
+  @override
+  String get timePricingTitle => '时段计价';
+
+  @override
+  String get timePricingEnabled => '启用时段计价';
+
+  @override
+  String timePricingCount(int count) {
+    return '$count 个时段';
+  }
+
+  @override
+  String get timePricingZone => '计价时区';
+
+  @override
+  String get timePricingLocal => '设备时区';
+
+  @override
+  String get timePricingBeijing => '北京';
+
+  @override
+  String get timePricingSearch => '搜索城市或时区';
+
+  @override
+  String get timePricingPeriods => '计价时段';
+
+  @override
+  String get timePricingAdd => '添加时段';
+
+  @override
+  String get timePricingEdit => '编辑时段';
+
+  @override
+  String get timePricingRemove => '删除时段';
+
+  @override
+  String get timePricingRemoved => '已删除时段';
+
+  @override
+  String get timePricingInactive => '所有请求按原价计费。关闭后会保留已设置的时段。';
+
+  @override
+  String get timePricingHint => '按每次请求发出的时间计价。时段外和排除日期均按原价计费。';
+
+  @override
+  String get timePricingEmpty => '请添加至少一个时段，或关闭时段计价。';
+
+  @override
+  String get timePricingExcluded => '排除日期';
+
+  @override
+  String get timePricingExcludeHint => '点选需要全天按原价计费的日期，例如法定节假日。';
+
+  @override
+  String timePricingDates(int count) {
+    return '$count 天';
+  }
+
+  @override
+  String get timePricingStart => '开始时间';
+
+  @override
+  String get timePricingEnd => '结束时间';
+
+  @override
+  String get timePricingNoZones => '未找到匹配的时区';
+
+  @override
+  String get timePricingNextDay => '次日';
+
+  @override
+  String get timePricingNightHint => '按开始那天选择星期，结束时间在次日。';
+
+  @override
+  String get timePricingWeekdays => '周一至周五';
+
+  @override
+  String get timePricingWeekend => '周末';
+
+  @override
+  String get timePricingFactor => '计费倍率';
+
+  @override
+  String get timePricingFactorHint => '填 2 表示按原价的两倍计费，填 0.5 表示半价。';
+
+  @override
+  String get timePricingInvalidFactor => '请输入不小于 0 的倍率。';
+
+  @override
+  String get timePricingSelectDay => '请至少选择一天。';
+
+  @override
+  String get timePricingEqualTimes => '开始和结束时间不能相同。';
+
+  @override
+  String timePricingOverlap(String period) {
+    return '与 $period 重叠，请调整时间或星期。';
+  }
+
+  @override
+  String get timePricingPreview => '费用试算';
+
+  @override
+  String get timePricingTime => '请求时间';
+
+  @override
+  String get timePricingRegular => '原价';
+
+  @override
+  String get timePricingMissing => '设置模型单价后即可试算费用。';
+
+  @override
+  String timePricingSample(String input, String output) {
+    return '输入 $input · 输出 $output';
+  }
+
+  @override
+  String get timePricingInvalidTokens => '用量须为非负整数，缓存命中不能超过输入量。';
+
+  @override
+  String get timePricingSampleHint => '按模型标价试算，不会发送请求或计入用量统计。';
+
+  @override
+  String get tokenUsagePriceTier => '价格档位';
+
+  @override
+  String get tokenUsageBaseTier => '基础档';
 
   @override
   String get modelSpecFormCurrency => '货币';
@@ -4377,6 +4540,119 @@ class AppLocalizationsZh extends AppLocalizations {
   String get providerDetailPageModelsTab => '模型';
 
   @override
+  String get providerDetailWebsite => '官网';
+
+  @override
+  String get providerDetailBuy => '购买';
+
+  @override
+  String get providerDetailEditName => '编辑名称';
+
+  @override
+  String get providerDetailChangeAvatar => '更换头像';
+
+  @override
+  String get providerDetailEnabled => '已启用';
+
+  @override
+  String get providerDetailDisabled => '已停用';
+
+  @override
+  String get providerDetailBalanceOff => '未开启';
+
+  @override
+  String get providerDetailBalanceFailed => '查询失败';
+
+  @override
+  String get providerDetailConnection => '连接';
+
+  @override
+  String get providerDetailInterface => '接口';
+
+  @override
+  String get providerDetailResponsesTitle => 'Response API';
+
+  @override
+  String get providerDetailResponsesHint => '改用 /responses 接口发送请求';
+
+  @override
+  String get providerDetailCacheKeyHint => '附加 prompt_cache_key，需供应商支持';
+
+  @override
+  String get providerDetailVertexHint => '改用区域、项目 ID 与服务账号 JSON 认证';
+
+  @override
+  String get providerDetailClaudeCacheHint => '调用 Claude 时附加 cache_control';
+
+  @override
+  String get providerDetailMultiKeyHint => '多个 Key 按负载均衡策略轮换';
+
+  @override
+  String get providerDetailMoreHint => '上下文窗口、请求预算、网络代理、自定义请求、计价';
+
+  @override
+  String get providerDetailTestHeading => '连接测试';
+
+  @override
+  String get providerDetailUntested => '尚未测试';
+
+  @override
+  String get providerDetailTestHint => '发一次最小请求，确认 Key 和地址可用';
+
+  @override
+  String get providerDetailAwaiting => '等待供应商响应';
+
+  @override
+  String get providerDetailTestFailed => '测试失败';
+
+  @override
+  String get providerDetailModified => '配置已修改';
+
+  @override
+  String get providerDetailRetestHint => '改动后还没有测试';
+
+  @override
+  String get providerDetailTestModel => '测试模型';
+
+  @override
+  String get providerDetailRequestDetails => '请求详情';
+
+  @override
+  String get providerDetailResponse => '响应';
+
+  @override
+  String get providerDetailSearch => '搜索模型';
+
+  @override
+  String providerDetailMatches(int count) {
+    return '匹配 $count 个';
+  }
+
+  @override
+  String providerDetailNoMatch(String query) {
+    return '没有名称包含“$query”的模型';
+  }
+
+  @override
+  String providerDetailEmptyHint(String provider) {
+    return '从 $provider 获取可用模型，或手动填写模型 ID。';
+  }
+
+  @override
+  String get providerDetailManualAdd => '手动添加';
+
+  @override
+  String get providerDetailStream => '流式';
+
+  @override
+  String providerDetailRemoved(String model) {
+    return '已移除 $model';
+  }
+
+  @override
+  String get providerDetailRestored => '已恢复';
+
+  @override
   String get providerDetailPageMore => '更多';
 
   @override
@@ -4404,6 +4680,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get providerSponsorSeanAiDescription =>
       '免注册、免填密钥，打开就能直接试聊 20 次！官网包月不限次数畅聊，不用算额度；注册、每日签到还送大量免费额度。提供入梦、DeepSeek、Gemini、Claude 等热门模型，陪伴创作、日常畅聊都拿手。';
+
+  @override
+  String get providerSponsorLaysoAiDescription =>
+      '一个 API Key 畅享 Claude、GPT、Gemini、DeepSeek、Grok、Codex 等主流 AI 模型，完全兼容 OpenAI 接口。精选模型低至官方价格 1 折以下，按量计费，无需订阅，智能路由，轻松接入 Kelivo 等主流 AI 客户端。注册即送 1🍪，邀请好友注册，双方各得 1🍪，好友每次充值均可享受推广返佣，让 AI 使用更省钱，邀请好友持续赚收益！';
 
   @override
   String get providerSponsorX6AiDescription =>
@@ -5538,6 +5818,25 @@ class AppLocalizationsZh extends AppLocalizations {
       '关闭后，聊天中不再显示思考过程卡片';
 
   @override
+  String get displaySettingsShowThinkingTranslation => '显示思考翻译按钮';
+
+  @override
+  String get displaySettingsThinkingTranslationHint =>
+      '思考结束后，在卡片上显示翻译按钮。点击时才会将这一段思考内容发送给翻译模型。';
+
+  @override
+  String get reasoningTranslationStart => '翻译这段思考';
+
+  @override
+  String get reasoningTranslationCollapse => '收起译文';
+
+  @override
+  String get reasoningTranslationExpand => '展开译文';
+
+  @override
+  String get reasoningTranslationRetry => '重新翻译';
+
+  @override
   String get displaySettingsPageShowToolCardsTitle => '显示工具卡片';
 
   @override
@@ -5750,6 +6049,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get displaySettingsPageChatFontSizeTitle => '聊天字体大小';
 
   @override
+  String get displaySettingsPageCodeFontSizeTitle => '代码字体大小';
+
+  @override
+  String get displaySettingsPageCodeFontSizeFollow => '跟随聊天字号';
+
+  @override
   String get displaySettingsPageAutoScrollEnableTitle => '自动跟随底部';
 
   @override
@@ -5836,7 +6141,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get displaySettingsPageCodeFontTitle => '代码字体';
 
   @override
+  String get displaySettingsPageTerminalFontTitle => '终端字体';
+
+  @override
   String get fontPickerChooseLocalFile => '选择本地文件';
+
+  @override
+  String get fontPickerImportFailed => '无法应用此字体，请选择有效的 TTF 或 OTF 文件。';
 
   @override
   String get desktopFontLoading => '正在加载字体…';
@@ -6271,6 +6582,33 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get ttsServicesVolcengineApiKeyLabel => '豆包语音 API Key';
+
+  @override
+  String get ttsServicesVolcengineApiKeyHint => '仅支持新版 X-Api-Key';
+
+  @override
+  String ttsServicesVolcengineVoice(String voice) {
+    String _temp0 = intl.Intl.selectLogic(voice, {
+      'tuanzi': '团子',
+      'xiaotian': '小天',
+      'yunzhou': '云舟',
+      'marcus': 'Marcus',
+      'vivi': 'Vivi',
+      'xiaohe': '小何',
+      'other': '自定义',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ttsServicesBaseUrlInvalid =>
+      '请输入 HTTP 或 HTTPS 基础地址，不能包含用户名、密码或 # 片段。';
+
+  @override
+  String get ttsServicesVoiceIdInvalid => '请输入适用于所选模型的有效音色 ID。';
+
+  @override
   String get ttsServicesFieldVoiceIdLabel => '音色 ID';
 
   @override
@@ -6390,6 +6728,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ttsSettingsCacheReplayDescription => '重新播放网络语音时使用已生成的音频，不再请求语音服务。';
 
   @override
+  String get ttsSettingsRegenerateSpeechTitle => '显示「重新生成语音」';
+
+  @override
+  String get ttsSettingsRegenerateSpeechDescription =>
+      '在助手回复的菜单中添加此操作。重新生成会再次请求语音服务，可能产生费用。';
+
+  @override
   String get ttsSettingsTextSelectionSection => '文本选择';
 
   @override
@@ -6440,6 +6785,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ttsFloatingReplayTooltip => '重新播放';
+
+  @override
+  String get ttsFloatingInterrupted => '朗读已中断，点击重试可从当前段继续。';
 
   @override
   String get ttsFloatingRewind15Tooltip => '后退 15 秒';
@@ -6995,6 +7343,47 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get assistantEditLocalToolCalendarCreateSubtitle =>
       '在你确认后于本设备创建日历日程，需要授予日历权限。';
+
+  @override
+  String get assistantEditLocalToolCalendarUpdateTitle => '修改日程';
+
+  @override
+  String get assistantEditLocalToolCalendarUpdateSubtitle =>
+      '修改非重复日程，需要日历权限。开启完全访问后可自动修改。';
+
+  @override
+  String get assistantEditLocalToolCalendarDeleteTitle => '删除日程';
+
+  @override
+  String get assistantEditLocalToolCalendarDeleteSubtitle =>
+      '删除非重复日程，需要日历权限。每次删除都要由你确认。';
+
+  @override
+  String get calendarApprovalTitle => '标题';
+
+  @override
+  String get calendarApprovalDescription => '备注';
+
+  @override
+  String get calendarApprovalLocation => '地点';
+
+  @override
+  String get calendarApprovalStart => '开始时间';
+
+  @override
+  String get calendarApprovalEnd => '结束时间';
+
+  @override
+  String get calendarApprovalAllDay => '全天';
+
+  @override
+  String get calendarApprovalTimed => '指定时间';
+
+  @override
+  String get calendarApprovalReminders => '提醒（提前分钟数）';
+
+  @override
+  String get calendarApprovalEndExclusive => '不含结束日';
 
   @override
   String get assistantEditLocalToolLocationTitle => '当前位置';
@@ -11977,6 +12366,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundIosEnabledDetail => '为当前任务申请后台执行时间。可另外开启定位或静音音频辅助保活。';
 
   @override
+  String get backgroundContinuedProcessing => '持续后台处理';
+
+  @override
+  String get backgroundContinuedProcessingDetail =>
+      '让前台发起的对话和工具调用在后台继续运行。可在系统进度卡片上停止任务，运行时长由 iOS 决定。';
+
+  @override
   String get backgroundNotifications => '任务通知';
 
   @override
@@ -13327,6 +13723,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get markdownCodeLabel => '代码';
+
+  @override
+  String get markdownFullScreen => '全屏';
+
+  @override
+  String get markdownReaderRotate => '旋转视图';
+
+  @override
+  String get markdownReaderFitWidth => '适合宽度';
+
+  @override
+  String get markdownReaderZoomIn => '放大';
+
+  @override
+  String get markdownReaderZoomOut => '缩小';
+
+  @override
+  String get markdownReaderActualSize => '原始大小';
 
   @override
   String get markdownDetailsLabel => '详情';
@@ -16938,16 +17352,26 @@ class AppLocalizationsZh extends AppLocalizations {
       '从此设备删除这张图片？下列对话会保留聊天记录，图片将无法再查看或发送。';
 
   @override
-  String get storageAttachmentImageRetained => '已保留图片。它的使用情况已变化，或仍有其他功能需要它。';
+  String get storageAttachmentRetained => '已保留附件。它的使用情况已变化，或仍有其他功能需要它。';
 
   @override
   String get storageAttachmentImageDeleted => '图片已删除';
 
   @override
+  String get storageAttachmentFileDeleted => '文件已删除';
+
+  @override
+  String get storageAttachmentDeleting => '正在删除附件…';
+
+  @override
+  String get storageAttachmentFilesCleanupHint =>
+      '勾选文件可批量删除，包括对话中的附件。仅清理未使用的文件可点“清理未使用”。';
+
+  @override
   String get storageAttachmentImagesCleanupHint => '勾选图片可批量删除。点图片下方的对话名可查看原消息。';
 
   @override
-  String get storageImagesShowUsage => '使用情况';
+  String get storageAttachmentShowUsage => '使用情况';
 
   @override
   String storageImagesConfirmRemoval(int count, int chats) {
@@ -16961,12 +17385,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String storageImagesKeptCount(int count) {
-    return '选中的图片中有 $count 张会保留。';
+  String storageFilesConfirmRemoval(int count, int chats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      chats,
+      locale: localeName,
+      other: '涉及 $chats 个对话，原文件位置将显示“文件已删除”，文件名和聊天文字会保留。',
+      zero: '这些文件未被对话使用。',
+    );
+    return '删除 $count 个本地文件？$_temp0';
   }
 
   @override
-  String get storageAttachmentImageCopiesPending => '图片已删除，Kelivo 稍后会重试清理会话副本。';
+  String storageAttachmentKeptCount(int count) {
+    return '选中的附件中有 $count 个会保留。';
+  }
+
+  @override
+  String get storageAttachmentCopiesPending => '附件已删除，Kelivo 稍后会重试清理会话副本。';
 
   @override
   String get storageAttachmentImageFrozen => '压缩后的对话可能继续发送已保存的图片副本，因此这张图片受到保护。';
@@ -18066,6 +18501,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '每边须为 16 的倍数且不超过 3840 像素，总像素最多 8,294,400。宽高比须介于 1:3 和 3:1 之间，静态图片至少需要 655,360 像素。';
 
   @override
+  String get creationInvalidImageDimensions => '宽和高都应为正整数，例如 1536×864。';
+
+  @override
   String get creationExtraHighQuality => '超高';
 
   @override
@@ -18097,6 +18535,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creationQuality => '质量';
+
+  @override
+  String get creationStandardQuality => '标准';
+
+  @override
+  String get creationHdQuality => '高清';
 
   @override
   String get creationLowQuality => '低';
@@ -18136,6 +18580,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creationMaxPerRequestHelp => '超过此数量时会拆成多次请求，结果放在同一组。';
+
+  @override
+  String get creationSplitLayers => '图层拆解';
+
+  @override
+  String get creationLayerCount => '期望层数';
+
+  @override
+  String get creationLayerHelp =>
+      '请添加一张参考图。模型会在一次请求中返回背景和透明 PNG 图层。实际层数可能有差异，每层可能单独计费。';
+
+  @override
+  String get creationLayerPrompt => '可选，描述你想单独拆出的元素';
+
+  @override
+  String get creationGeminiCountHelp =>
+      'Gemini 一次可能返回多张图片。Kelivo 会全部保留，累计达到所选张数后停止请求。';
 
   @override
   String get creationReferenceLimit => '参考图';
@@ -18589,6 +19050,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creationLocalToolTitle => '图像生成';
+
+  @override
+  String get creationToolDefaultsHelp => '以下默认参数仅用于当前助手和生图模型。对话中指定的参数只对当次生效。';
 
   @override
   String get creationLocalToolHelp => '让助手在对话里画图或改图，使用「默认模型」里的生图模型。';
@@ -19118,6 +19582,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appUpdateWhatsNew => '看看更新了什么';
 
   @override
+  String get appUpdateNotesAction => '更新内容';
+
+  @override
   String appUpdateNotes(String version) {
     return 'Kelivo $version 更新内容';
   }
@@ -19214,10 +19681,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get tokenUsageConversationTotals => '当前话题累计';
+
+  @override
   String get tokenUsageConversationCost => '当前话题累计费用';
 
   @override
   String get tokenUsagePricedConversationCost => '话题累计费用（仅已计价）';
+
+  @override
+  String get tokenUsagePricedCost => '费用（仅已计价）';
+
+  @override
+  String get tokenUsageShowConversationTokens => '在用量详情中显示话题累计 Token';
 
   @override
   String get tokenUsageShowConversationCost => '在用量详情中显示话题累计费用';
@@ -19253,6 +19729,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tokenUsageRequestsHint => '请求次数只在一次回复有多次请求时出现。';
+
+  @override
+  String get tokenUsageEnglishFooter => '用量行使用英文';
+
+  @override
+  String get tokenUsageEnglishFooterHint => '仅影响消息底部的用量信息，详情仍跟随应用语言。';
 
   @override
   String get tokenUsageMultiRequest => '多次请求的回复';
@@ -19546,7 +20028,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appControlAskTitle => '先问你';
 
   @override
-  String get appControlAskBody => '删除、替换密钥、更换地址、配置本地 MCP 命令、设置定时任务及批量修改会请求批准。';
+  String get appControlAskBody =>
+      '删除、替换密钥、更换地址、配置本地 MCP 命令、设置定时任务、提高子任务运行上限及批量修改会请求批准。';
 
   @override
   String get appControlLimitsTitle => '权限范围之外';
@@ -19639,6 +20122,185 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appControlUndoHistoryFailed => '改动已撤销，聊天记录未能保存这一步的最新状态。';
+
+  @override
+  String get toolApprovalFullAccessScope => '除删除日程外，主对话和所有子任务的待审批请求都会通过。';
+
+  @override
+  String get appControlSubagentLimit => '提高上限会影响所有助手，可能增加模型费用。';
+
+  @override
+  String get subagentDelegation => '委派';
+
+  @override
+  String get subagentEnable => '允许委派子任务';
+
+  @override
+  String get subagentEnableHelp => '把独立任务交给子代理，并收回结论。';
+
+  @override
+  String get subagentEligible => '可被委派';
+
+  @override
+  String get subagentRole => '作为子代理';
+
+  @override
+  String get subagentEligibleHelp => '允许其他助手把任务交给它，也可以用 @ 点名。';
+
+  @override
+  String get subagentDescriptionHelp => '主助手根据简介选择子代理。';
+
+  @override
+  String get subagentRoster => '可以交给谁';
+
+  @override
+  String get subagentRosterEmpty => '请至少选择一个子代理以使用委派功能。';
+
+  @override
+  String get subagentGeneral => '通用子代理';
+
+  @override
+  String get subagentGeneralHelp => '沿用当前模型和工具';
+
+  @override
+  String get subagentDescription => '简介';
+
+  @override
+  String get subagentDescriptionHint => '写一句适合交给它的任务';
+
+  @override
+  String get subagentRunSettings => '运行设置 · 所有助手共用';
+
+  @override
+  String subagentGroupWorking(int count) {
+    return '$count 个子任务';
+  }
+
+  @override
+  String get subagentGenerate => '根据提示词生成';
+
+  @override
+  String get subagentConcurrency => '同时运行';
+
+  @override
+  String get subagentRounds => '每次运行的请求轮数上限';
+
+  @override
+  String get subagentRoundsHelp =>
+      '多轮任务会预留最后一轮汇报结果。达到上限后，主助手可以继续该任务一次，请求轮数重新计算。';
+
+  @override
+  String get subagentModelChoices => '可指定的模型';
+
+  @override
+  String get subagentModelChoicesHelp =>
+      '主助手只能指定这里选中的模型。留空时，通用子代理跟随当前对话，其他助手使用各自的默认模型。';
+
+  @override
+  String subagentModelChoicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选 $count 个',
+      zero: '未指定',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modelSelectSheetClearSelection => '清空';
+
+  @override
+  String get modelSelectSheetSelected => '已选';
+
+  @override
+  String get subagentPlanning => '正在拆分任务';
+
+  @override
+  String subagentGroup(int count) {
+    return '委派了 $count 个子任务';
+  }
+
+  @override
+  String get subagentQueued => '排队中';
+
+  @override
+  String get subagentRunning => '正在处理';
+
+  @override
+  String get subagentApproval => '等待审批';
+
+  @override
+  String get subagentCompleted => '已完成';
+
+  @override
+  String get subagentFailed => '失败';
+
+  @override
+  String subagentFailedCount(int count) {
+    return '$count 个失败';
+  }
+
+  @override
+  String get subagentStopped => '已停止';
+
+  @override
+  String get subagentInterrupted => '已中断';
+
+  @override
+  String get subagentLimit => '已到上限';
+
+  @override
+  String get subagentStop => '停止子任务';
+
+  @override
+  String get subagentContinue => '继续子任务并向主助手汇报';
+
+  @override
+  String get subagentFollowUp => '接着问子代理';
+
+  @override
+  String get subagentSteer => '补充要求';
+
+  @override
+  String get subagentPromote => '转成独立对话';
+
+  @override
+  String subagentBackground(int count) {
+    return '$count 个后台子任务';
+  }
+
+  @override
+  String get subagentReport => '子代理报告';
+
+  @override
+  String get subagentReportReady => '子代理的结果已就绪。';
+
+  @override
+  String get subagentNotificationHelp => '离开当前对话后，后台子任务完成时通知你。';
+
+  @override
+  String get subagentBrief => '任务说明';
+
+  @override
+  String get subagentMention => '交给子代理';
+
+  @override
+  String get subagentGone => '这个子任务已移除。';
+
+  @override
+  String get subagentContinuePrompt => '请从已有进度继续完成子任务，并交回结论。';
+
+  @override
+  String get subagentUsagePurpose => '子任务';
+
+  @override
+  String subagentQueueAhead(int count) {
+    return '排队中 · 前面还有 $count 个';
+  }
+
+  @override
+  String get subagentSend => '发送要求';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -19964,7 +20626,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String storageSpaceDeleteUploadsConfirmMessage(int count) {
-    return '删除 $count 个项目及其对应的会话附件副本？删除后，聊天记录中的这些附件将无法使用。';
+    return '删除选中的 $count 个附件及其会话副本？所有相关对话都会保留文字，并将这些附件标为已删除。其他功能仍需使用的附件会保留。';
   }
 
   @override
@@ -22198,6 +22860,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get messageMoreSheetRenderWebView => '网页视图渲染';
 
   @override
+  String get messageMoreSheetRegenerateSpeech => '重新生成语音';
+
+  @override
+  String get ttsNoReadableText => '这条回复没有可朗读的文字。';
+
+  @override
   String get messageMoreSheetNotImplemented => '暂未实现';
 
   @override
@@ -23642,6 +24310,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get modelSpecFormAudioMode => '音频';
 
   @override
+  String modelSpecFormRelayAudioTitle(String host) {
+    return '允许将音频发送给 $host 吗？';
+  }
+
+  @override
+  String get modelSpecFormRelayAudioMessage =>
+      '使用此模型时，当前消息和聊天记录中的音频附件都会发送给这家第三方服务商。此功能仍在实验阶段，服务商可能不支持，也可能额外收费。请仅在信任该服务商时开启。';
+
+  @override
   String get modelSpecFormVideoMode => '视频';
 
   @override
@@ -23907,7 +24584,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get modelSpecFormMaxOutput => '最大输出';
 
   @override
-  String get modelSpecFormPricingSection => '定价 / 1M';
+  String get modelSpecFormPricingSection => '定价';
+
+  @override
+  String get modelSpecFormPerRequestHint => '每次模型请求按固定单价计费。使用工具时，一条回复可能需要多次请求。';
 
   @override
   String get modelSpecFormPricingInput => '输入';
@@ -23920,6 +24600,151 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get modelSpecFormPricingCacheWrite => '缓存写入';
+
+  @override
+  String get modelSpecFormAddPriceTier => '添加价格档位';
+
+  @override
+  String get modelSpecFormRemovePriceTier => '移除价格档位';
+
+  @override
+  String get modelSpecFormTierThreshold => '输入超过（Token）';
+
+  @override
+  String get modelSpecFormTierHint =>
+      '每次请求按输入量超过的最高阈值整笔计费。输入量包含缓存读写。缓存价格留空时，按该档输入价估算。';
+
+  @override
+  String get modelSpecFormInvalidPriceTier =>
+      '各档阈值须为不重复的正整数。请填写基础档和每个档位的输入、输出价格，价格不能为负数。';
+
+  @override
+  String get timePricingTitle => '时段计价';
+
+  @override
+  String get timePricingEnabled => '启用时段计价';
+
+  @override
+  String timePricingCount(int count) {
+    return '$count 个时段';
+  }
+
+  @override
+  String get timePricingZone => '计价时区';
+
+  @override
+  String get timePricingLocal => '设备时区';
+
+  @override
+  String get timePricingBeijing => '北京';
+
+  @override
+  String get timePricingSearch => '搜索城市或时区';
+
+  @override
+  String get timePricingPeriods => '计价时段';
+
+  @override
+  String get timePricingAdd => '添加时段';
+
+  @override
+  String get timePricingEdit => '编辑时段';
+
+  @override
+  String get timePricingRemove => '删除时段';
+
+  @override
+  String get timePricingRemoved => '已删除时段';
+
+  @override
+  String get timePricingInactive => '所有请求按原价计费。关闭后会保留已设置的时段。';
+
+  @override
+  String get timePricingHint => '按每次请求发出的时间计价。时段外和排除日期均按原价计费。';
+
+  @override
+  String get timePricingEmpty => '请添加至少一个时段，或关闭时段计价。';
+
+  @override
+  String get timePricingExcluded => '排除日期';
+
+  @override
+  String get timePricingExcludeHint => '点选需要全天按原价计费的日期，例如法定节假日。';
+
+  @override
+  String timePricingDates(int count) {
+    return '$count 天';
+  }
+
+  @override
+  String get timePricingStart => '开始时间';
+
+  @override
+  String get timePricingEnd => '结束时间';
+
+  @override
+  String get timePricingNoZones => '未找到匹配的时区';
+
+  @override
+  String get timePricingNextDay => '次日';
+
+  @override
+  String get timePricingNightHint => '按开始那天选择星期，结束时间在次日。';
+
+  @override
+  String get timePricingWeekdays => '周一至周五';
+
+  @override
+  String get timePricingWeekend => '周末';
+
+  @override
+  String get timePricingFactor => '计费倍率';
+
+  @override
+  String get timePricingFactorHint => '填 2 表示按原价的两倍计费，填 0.5 表示半价。';
+
+  @override
+  String get timePricingInvalidFactor => '请输入不小于 0 的倍率。';
+
+  @override
+  String get timePricingSelectDay => '请至少选择一天。';
+
+  @override
+  String get timePricingEqualTimes => '开始和结束时间不能相同。';
+
+  @override
+  String timePricingOverlap(String period) {
+    return '与 $period 重叠，请调整时间或星期。';
+  }
+
+  @override
+  String get timePricingPreview => '费用试算';
+
+  @override
+  String get timePricingTime => '请求时间';
+
+  @override
+  String get timePricingRegular => '原价';
+
+  @override
+  String get timePricingMissing => '设置模型单价后即可试算费用。';
+
+  @override
+  String timePricingSample(String input, String output) {
+    return '输入 $input · 输出 $output';
+  }
+
+  @override
+  String get timePricingInvalidTokens => '用量须为非负整数，缓存命中不能超过输入量。';
+
+  @override
+  String get timePricingSampleHint => '按模型标价试算，不会发送请求或计入用量统计。';
+
+  @override
+  String get tokenUsagePriceTier => '价格档位';
+
+  @override
+  String get tokenUsageBaseTier => '基础档';
 
   @override
   String get modelSpecFormCurrency => '货币';
@@ -24014,6 +24839,119 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get providerDetailPageModelsTab => '模型';
 
   @override
+  String get providerDetailWebsite => '官网';
+
+  @override
+  String get providerDetailBuy => '购买';
+
+  @override
+  String get providerDetailEditName => '编辑名称';
+
+  @override
+  String get providerDetailChangeAvatar => '更换头像';
+
+  @override
+  String get providerDetailEnabled => '已启用';
+
+  @override
+  String get providerDetailDisabled => '已停用';
+
+  @override
+  String get providerDetailBalanceOff => '未开启';
+
+  @override
+  String get providerDetailBalanceFailed => '查询失败';
+
+  @override
+  String get providerDetailConnection => '连接';
+
+  @override
+  String get providerDetailInterface => '接口';
+
+  @override
+  String get providerDetailResponsesTitle => 'Response API';
+
+  @override
+  String get providerDetailResponsesHint => '改用 /responses 接口发送请求';
+
+  @override
+  String get providerDetailCacheKeyHint => '附加 prompt_cache_key，需供应商支持';
+
+  @override
+  String get providerDetailVertexHint => '改用区域、项目 ID 与服务账号 JSON 认证';
+
+  @override
+  String get providerDetailClaudeCacheHint => '调用 Claude 时附加 cache_control';
+
+  @override
+  String get providerDetailMultiKeyHint => '多个 Key 按负载均衡策略轮换';
+
+  @override
+  String get providerDetailMoreHint => '上下文窗口、请求预算、网络代理、自定义请求、计价';
+
+  @override
+  String get providerDetailTestHeading => '连接测试';
+
+  @override
+  String get providerDetailUntested => '尚未测试';
+
+  @override
+  String get providerDetailTestHint => '发一次最小请求，确认 Key 和地址可用';
+
+  @override
+  String get providerDetailAwaiting => '等待供应商响应';
+
+  @override
+  String get providerDetailTestFailed => '测试失败';
+
+  @override
+  String get providerDetailModified => '配置已修改';
+
+  @override
+  String get providerDetailRetestHint => '改动后还没有测试';
+
+  @override
+  String get providerDetailTestModel => '测试模型';
+
+  @override
+  String get providerDetailRequestDetails => '请求详情';
+
+  @override
+  String get providerDetailResponse => '响应';
+
+  @override
+  String get providerDetailSearch => '搜索模型';
+
+  @override
+  String providerDetailMatches(int count) {
+    return '匹配 $count 个';
+  }
+
+  @override
+  String providerDetailNoMatch(String query) {
+    return '没有名称包含“$query”的模型';
+  }
+
+  @override
+  String providerDetailEmptyHint(String provider) {
+    return '从 $provider 获取可用模型，或手动填写模型 ID。';
+  }
+
+  @override
+  String get providerDetailManualAdd => '手动添加';
+
+  @override
+  String get providerDetailStream => '流式';
+
+  @override
+  String providerDetailRemoved(String model) {
+    return '已移除 $model';
+  }
+
+  @override
+  String get providerDetailRestored => '已恢复';
+
+  @override
   String get providerDetailPageMore => '更多';
 
   @override
@@ -24041,6 +24979,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get providerSponsorSeanAiDescription =>
       '免注册、免填密钥，打开就能直接试聊 20 次！官网包月不限次数畅聊，不用算额度；注册、每日签到还送大量免费额度。提供入梦、DeepSeek、Gemini、Claude 等热门模型，陪伴创作、日常畅聊都拿手。';
+
+  @override
+  String get providerSponsorLaysoAiDescription =>
+      '一个 API Key 畅享 Claude、GPT、Gemini、DeepSeek、Grok、Codex 等主流 AI 模型，完全兼容 OpenAI 接口。精选模型低至官方价格 1 折以下，按量计费，无需订阅，智能路由，轻松接入 Kelivo 等主流 AI 客户端。注册即送 1🍪，邀请好友注册，双方各得 1🍪，好友每次充值均可享受推广返佣，让 AI 使用更省钱，邀请好友持续赚收益！';
 
   @override
   String get providerSponsorX6AiDescription =>
@@ -25175,6 +26117,25 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '关闭后，聊天中不再显示思考过程卡片';
 
   @override
+  String get displaySettingsShowThinkingTranslation => '显示思考翻译按钮';
+
+  @override
+  String get displaySettingsThinkingTranslationHint =>
+      '思考结束后，在卡片上显示翻译按钮。点击时才会将这一段思考内容发送给翻译模型。';
+
+  @override
+  String get reasoningTranslationStart => '翻译这段思考';
+
+  @override
+  String get reasoningTranslationCollapse => '收起译文';
+
+  @override
+  String get reasoningTranslationExpand => '展开译文';
+
+  @override
+  String get reasoningTranslationRetry => '重新翻译';
+
+  @override
   String get displaySettingsPageShowToolCardsTitle => '显示工具卡片';
 
   @override
@@ -25387,6 +26348,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get displaySettingsPageChatFontSizeTitle => '聊天字体大小';
 
   @override
+  String get displaySettingsPageCodeFontSizeTitle => '代码字体大小';
+
+  @override
+  String get displaySettingsPageCodeFontSizeFollow => '跟随聊天字号';
+
+  @override
   String get displaySettingsPageAutoScrollEnableTitle => '自动跟随底部';
 
   @override
@@ -25473,7 +26440,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get displaySettingsPageCodeFontTitle => '代码字体';
 
   @override
+  String get displaySettingsPageTerminalFontTitle => '终端字体';
+
+  @override
   String get fontPickerChooseLocalFile => '选择本地文件';
+
+  @override
+  String get fontPickerImportFailed => '无法应用此字体，请选择有效的 TTF 或 OTF 文件。';
 
   @override
   String get desktopFontLoading => '正在加载字体…';
@@ -25908,6 +26881,33 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get ttsServicesVolcengineApiKeyLabel => '豆包语音 API Key';
+
+  @override
+  String get ttsServicesVolcengineApiKeyHint => '仅支持新版 X-Api-Key';
+
+  @override
+  String ttsServicesVolcengineVoice(String voice) {
+    String _temp0 = intl.Intl.selectLogic(voice, {
+      'tuanzi': '团子',
+      'xiaotian': '小天',
+      'yunzhou': '云舟',
+      'marcus': 'Marcus',
+      'vivi': 'Vivi',
+      'xiaohe': '小何',
+      'other': '自定义',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ttsServicesBaseUrlInvalid =>
+      '请输入 HTTP 或 HTTPS 基础地址，不能包含用户名、密码或 # 片段。';
+
+  @override
+  String get ttsServicesVoiceIdInvalid => '请输入适用于所选模型的有效音色 ID。';
+
+  @override
   String get ttsServicesFieldVoiceIdLabel => '音色 ID';
 
   @override
@@ -26027,6 +27027,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ttsSettingsCacheReplayDescription => '重新播放网络语音时使用已生成的音频，不再请求语音服务。';
 
   @override
+  String get ttsSettingsRegenerateSpeechTitle => '显示「重新生成语音」';
+
+  @override
+  String get ttsSettingsRegenerateSpeechDescription =>
+      '在助手回复的菜单中添加此操作。重新生成会再次请求语音服务，可能产生费用。';
+
+  @override
   String get ttsSettingsTextSelectionSection => '文本选择';
 
   @override
@@ -26077,6 +27084,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ttsFloatingReplayTooltip => '重新播放';
+
+  @override
+  String get ttsFloatingInterrupted => '朗读已中断，点击重试可从当前段继续。';
 
   @override
   String get ttsFloatingRewind15Tooltip => '后退 15 秒';
@@ -26632,6 +27642,47 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get assistantEditLocalToolCalendarCreateSubtitle =>
       '在你确认后于本设备创建日历日程，需要授予日历权限。';
+
+  @override
+  String get assistantEditLocalToolCalendarUpdateTitle => '修改日程';
+
+  @override
+  String get assistantEditLocalToolCalendarUpdateSubtitle =>
+      '修改非重复日程，需要日历权限。开启完全访问后可自动修改。';
+
+  @override
+  String get assistantEditLocalToolCalendarDeleteTitle => '删除日程';
+
+  @override
+  String get assistantEditLocalToolCalendarDeleteSubtitle =>
+      '删除非重复日程，需要日历权限。每次删除都要由你确认。';
+
+  @override
+  String get calendarApprovalTitle => '标题';
+
+  @override
+  String get calendarApprovalDescription => '备注';
+
+  @override
+  String get calendarApprovalLocation => '地点';
+
+  @override
+  String get calendarApprovalStart => '开始时间';
+
+  @override
+  String get calendarApprovalEnd => '结束时间';
+
+  @override
+  String get calendarApprovalAllDay => '全天';
+
+  @override
+  String get calendarApprovalTimed => '指定时间';
+
+  @override
+  String get calendarApprovalReminders => '提醒（提前分钟数）';
+
+  @override
+  String get calendarApprovalEndExclusive => '不含结束日';
 
   @override
   String get assistantEditLocalToolLocationTitle => '当前位置';
@@ -31614,6 +32665,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get backgroundIosEnabledDetail => '为当前任务申请后台执行时间。可另外开启定位或静音音频辅助保活。';
 
   @override
+  String get backgroundContinuedProcessing => '持续后台处理';
+
+  @override
+  String get backgroundContinuedProcessingDetail =>
+      '让前台发起的对话和工具调用在后台继续运行。可在系统进度卡片上停止任务，运行时长由 iOS 决定。';
+
+  @override
   String get backgroundNotifications => '任务通知';
 
   @override
@@ -32964,6 +34022,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get markdownCodeLabel => '代码';
+
+  @override
+  String get markdownFullScreen => '全屏';
+
+  @override
+  String get markdownReaderRotate => '旋转视图';
+
+  @override
+  String get markdownReaderFitWidth => '适合宽度';
+
+  @override
+  String get markdownReaderZoomIn => '放大';
+
+  @override
+  String get markdownReaderZoomOut => '缩小';
+
+  @override
+  String get markdownReaderActualSize => '原始大小';
 
   @override
   String get markdownDetailsLabel => '详情';
@@ -36575,16 +37651,26 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '从此设备删除这张图片？下列对话会保留聊天记录，图片将无法再查看或发送。';
 
   @override
-  String get storageAttachmentImageRetained => '已保留图片。它的使用情况已变化，或仍有其他功能需要它。';
+  String get storageAttachmentRetained => '已保留附件。它的使用情况已变化，或仍有其他功能需要它。';
 
   @override
   String get storageAttachmentImageDeleted => '图片已删除';
 
   @override
+  String get storageAttachmentFileDeleted => '文件已删除';
+
+  @override
+  String get storageAttachmentDeleting => '正在删除附件…';
+
+  @override
+  String get storageAttachmentFilesCleanupHint =>
+      '勾选文件可批量删除，包括对话中的附件。仅清理未使用的文件可点“清理未使用”。';
+
+  @override
   String get storageAttachmentImagesCleanupHint => '勾选图片可批量删除。点图片下方的对话名可查看原消息。';
 
   @override
-  String get storageImagesShowUsage => '使用情况';
+  String get storageAttachmentShowUsage => '使用情况';
 
   @override
   String storageImagesConfirmRemoval(int count, int chats) {
@@ -36598,12 +37684,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String storageImagesKeptCount(int count) {
-    return '选中的图片中有 $count 张会保留。';
+  String storageFilesConfirmRemoval(int count, int chats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      chats,
+      locale: localeName,
+      other: '涉及 $chats 个对话，原文件位置将显示“文件已删除”，文件名和聊天文字会保留。',
+      zero: '这些文件未被对话使用。',
+    );
+    return '删除 $count 个本地文件？$_temp0';
   }
 
   @override
-  String get storageAttachmentImageCopiesPending => '图片已删除，Kelivo 稍后会重试清理会话副本。';
+  String storageAttachmentKeptCount(int count) {
+    return '选中的附件中有 $count 个会保留。';
+  }
+
+  @override
+  String get storageAttachmentCopiesPending => '附件已删除，Kelivo 稍后会重试清理会话副本。';
 
   @override
   String get storageAttachmentImageFrozen => '压缩后的对话可能继续发送已保存的图片副本，因此这张图片受到保护。';
@@ -37703,6 +38800,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '每边须为 16 的倍数且不超过 3840 像素，总像素最多 8,294,400。宽高比须介于 1:3 和 3:1 之间，静态图片至少需要 655,360 像素。';
 
   @override
+  String get creationInvalidImageDimensions => '宽和高都应为正整数，例如 1536×864。';
+
+  @override
   String get creationExtraHighQuality => '超高';
 
   @override
@@ -37734,6 +38834,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get creationQuality => '质量';
+
+  @override
+  String get creationStandardQuality => '标准';
+
+  @override
+  String get creationHdQuality => '高清';
 
   @override
   String get creationLowQuality => '低';
@@ -37773,6 +38879,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get creationMaxPerRequestHelp => '超过此数量时会拆成多次请求，结果放在同一组。';
+
+  @override
+  String get creationSplitLayers => '图层拆解';
+
+  @override
+  String get creationLayerCount => '期望层数';
+
+  @override
+  String get creationLayerHelp =>
+      '请添加一张参考图。模型会在一次请求中返回背景和透明 PNG 图层。实际层数可能有差异，每层可能单独计费。';
+
+  @override
+  String get creationLayerPrompt => '可选，描述你想单独拆出的元素';
+
+  @override
+  String get creationGeminiCountHelp =>
+      'Gemini 一次可能返回多张图片。Kelivo 会全部保留，累计达到所选张数后停止请求。';
 
   @override
   String get creationReferenceLimit => '参考图';
@@ -38226,6 +39349,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get creationLocalToolTitle => '图像生成';
+
+  @override
+  String get creationToolDefaultsHelp => '以下默认参数仅用于当前助手和生图模型。对话中指定的参数只对当次生效。';
 
   @override
   String get creationLocalToolHelp => '让助手在对话里画图或改图，使用「默认模型」里的生图模型。';
@@ -38755,6 +39881,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get appUpdateWhatsNew => '看看更新了什么';
 
   @override
+  String get appUpdateNotesAction => '更新内容';
+
+  @override
   String appUpdateNotes(String version) {
     return 'Kelivo $version 更新内容';
   }
@@ -38851,10 +39980,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get tokenUsageConversationTotals => '当前话题累计';
+
+  @override
   String get tokenUsageConversationCost => '当前话题累计费用';
 
   @override
   String get tokenUsagePricedConversationCost => '话题累计费用（仅已计价）';
+
+  @override
+  String get tokenUsagePricedCost => '费用（仅已计价）';
+
+  @override
+  String get tokenUsageShowConversationTokens => '在用量详情中显示话题累计 Token';
 
   @override
   String get tokenUsageShowConversationCost => '在用量详情中显示话题累计费用';
@@ -38890,6 +40028,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get tokenUsageRequestsHint => '请求次数只在一次回复有多次请求时出现。';
+
+  @override
+  String get tokenUsageEnglishFooter => '用量行使用英文';
+
+  @override
+  String get tokenUsageEnglishFooterHint => '仅影响消息底部的用量信息，详情仍跟随应用语言。';
 
   @override
   String get tokenUsageMultiRequest => '多次请求的回复';
@@ -39183,7 +40327,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get appControlAskTitle => '先问你';
 
   @override
-  String get appControlAskBody => '删除、替换密钥、更换地址、配置本地 MCP 命令、设置定时任务及批量修改会请求批准。';
+  String get appControlAskBody =>
+      '删除、替换密钥、更换地址、配置本地 MCP 命令、设置定时任务、提高子任务运行上限及批量修改会请求批准。';
 
   @override
   String get appControlLimitsTitle => '权限范围之外';
@@ -39276,6 +40421,185 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get appControlUndoHistoryFailed => '改动已撤销，聊天记录未能保存这一步的最新状态。';
+
+  @override
+  String get toolApprovalFullAccessScope => '除删除日程外，主对话和所有子任务的待审批请求都会通过。';
+
+  @override
+  String get appControlSubagentLimit => '提高上限会影响所有助手，可能增加模型费用。';
+
+  @override
+  String get subagentDelegation => '委派';
+
+  @override
+  String get subagentEnable => '允许委派子任务';
+
+  @override
+  String get subagentEnableHelp => '把独立任务交给子代理，并收回结论。';
+
+  @override
+  String get subagentEligible => '可被委派';
+
+  @override
+  String get subagentRole => '作为子代理';
+
+  @override
+  String get subagentEligibleHelp => '允许其他助手把任务交给它，也可以用 @ 点名。';
+
+  @override
+  String get subagentDescriptionHelp => '主助手根据简介选择子代理。';
+
+  @override
+  String get subagentRoster => '可以交给谁';
+
+  @override
+  String get subagentRosterEmpty => '请至少选择一个子代理以使用委派功能。';
+
+  @override
+  String get subagentGeneral => '通用子代理';
+
+  @override
+  String get subagentGeneralHelp => '沿用当前模型和工具';
+
+  @override
+  String get subagentDescription => '简介';
+
+  @override
+  String get subagentDescriptionHint => '写一句适合交给它的任务';
+
+  @override
+  String get subagentRunSettings => '运行设置 · 所有助手共用';
+
+  @override
+  String subagentGroupWorking(int count) {
+    return '$count 个子任务';
+  }
+
+  @override
+  String get subagentGenerate => '根据提示词生成';
+
+  @override
+  String get subagentConcurrency => '同时运行';
+
+  @override
+  String get subagentRounds => '每次运行的请求轮数上限';
+
+  @override
+  String get subagentRoundsHelp =>
+      '多轮任务会预留最后一轮汇报结果。达到上限后，主助手可以继续该任务一次，请求轮数重新计算。';
+
+  @override
+  String get subagentModelChoices => '可指定的模型';
+
+  @override
+  String get subagentModelChoicesHelp =>
+      '主助手只能指定这里选中的模型。留空时，通用子代理跟随当前对话，其他助手使用各自的默认模型。';
+
+  @override
+  String subagentModelChoicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选 $count 个',
+      zero: '未指定',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modelSelectSheetClearSelection => '清空';
+
+  @override
+  String get modelSelectSheetSelected => '已选';
+
+  @override
+  String get subagentPlanning => '正在拆分任务';
+
+  @override
+  String subagentGroup(int count) {
+    return '委派了 $count 个子任务';
+  }
+
+  @override
+  String get subagentQueued => '排队中';
+
+  @override
+  String get subagentRunning => '正在处理';
+
+  @override
+  String get subagentApproval => '等待审批';
+
+  @override
+  String get subagentCompleted => '已完成';
+
+  @override
+  String get subagentFailed => '失败';
+
+  @override
+  String subagentFailedCount(int count) {
+    return '$count 个失败';
+  }
+
+  @override
+  String get subagentStopped => '已停止';
+
+  @override
+  String get subagentInterrupted => '已中断';
+
+  @override
+  String get subagentLimit => '已到上限';
+
+  @override
+  String get subagentStop => '停止子任务';
+
+  @override
+  String get subagentContinue => '继续子任务并向主助手汇报';
+
+  @override
+  String get subagentFollowUp => '接着问子代理';
+
+  @override
+  String get subagentSteer => '补充要求';
+
+  @override
+  String get subagentPromote => '转成独立对话';
+
+  @override
+  String subagentBackground(int count) {
+    return '$count 个后台子任务';
+  }
+
+  @override
+  String get subagentReport => '子代理报告';
+
+  @override
+  String get subagentReportReady => '子代理的结果已就绪。';
+
+  @override
+  String get subagentNotificationHelp => '离开当前对话后，后台子任务完成时通知你。';
+
+  @override
+  String get subagentBrief => '任务说明';
+
+  @override
+  String get subagentMention => '交给子代理';
+
+  @override
+  String get subagentGone => '这个子任务已移除。';
+
+  @override
+  String get subagentContinuePrompt => '请从已有进度继续完成子任务，并交回结论。';
+
+  @override
+  String get subagentUsagePurpose => '子任务';
+
+  @override
+  String subagentQueueAhead(int count) {
+    return '排队中 · 前面还有 $count 个';
+  }
+
+  @override
+  String get subagentSend => '发送要求';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -39601,7 +40925,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String storageSpaceDeleteUploadsConfirmMessage(int count) {
-    return '刪除 $count 個項目及其對應的對話附件副本？刪除後，聊天記錄中的這些附件將無法使用。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個附件',
+    );
+    return '刪除選取的 $_temp0及其對話副本？所有相關對話都會保留文字，並將這些附件標為已刪除。其他功能仍需使用的附件會保留。';
   }
 
   @override
@@ -41845,6 +43174,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get messageMoreSheetRenderWebView => '網頁視圖渲染';
 
   @override
+  String get messageMoreSheetRegenerateSpeech => '重新產生語音';
+
+  @override
+  String get ttsNoReadableText => '這則回覆沒有可朗讀的文字。';
+
+  @override
   String get messageMoreSheetNotImplemented => '暫未實現';
 
   @override
@@ -43289,6 +44624,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get modelSpecFormAudioMode => '音訊';
 
   @override
+  String modelSpecFormRelayAudioTitle(String host) {
+    return '要將音訊傳送給 $host 嗎？';
+  }
+
+  @override
+  String get modelSpecFormRelayAudioMessage =>
+      '使用此模型時，目前訊息與聊天記錄中的音訊附件都會傳送給這家第三方服務商。此功能仍在實驗階段，服務商可能不支援，也可能額外收費。請僅在信任該服務商時開啟。';
+
+  @override
   String get modelSpecFormVideoMode => '影片';
 
   @override
@@ -43554,7 +44898,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get modelSpecFormMaxOutput => '最大輸出';
 
   @override
-  String get modelSpecFormPricingSection => '定價 / 1M';
+  String get modelSpecFormPricingSection => '定價';
+
+  @override
+  String get modelSpecFormPerRequestHint =>
+      '每次模型請求皆按相同單價計費。使用工具時，一則回覆可能需要多次請求。';
 
   @override
   String get modelSpecFormPricingInput => '輸入';
@@ -43567,6 +44915,161 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get modelSpecFormPricingCacheWrite => '快取寫入';
+
+  @override
+  String get modelSpecFormAddPriceTier => '新增價格檔位';
+
+  @override
+  String get modelSpecFormRemovePriceTier => '移除價格檔位';
+
+  @override
+  String get modelSpecFormTierThreshold => '輸入超過（Token）';
+
+  @override
+  String get modelSpecFormTierHint =>
+      '每次請求依輸入量超過的最高門檻，整筆套用該檔價格。輸入量包含快取讀取與寫入。快取價格留空時，依該檔輸入價格估算。';
+
+  @override
+  String get modelSpecFormInvalidPriceTier =>
+      '各檔門檻須為不重複的正整數。請為基礎檔及每個檔位填寫非負數的輸入與輸出價格。';
+
+  @override
+  String get timePricingTitle => '時段計價';
+
+  @override
+  String get timePricingEnabled => '啟用時段計價';
+
+  @override
+  String timePricingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個時段',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timePricingZone => '計價時區';
+
+  @override
+  String get timePricingLocal => '裝置時區';
+
+  @override
+  String get timePricingBeijing => '北京';
+
+  @override
+  String get timePricingSearch => '搜尋城市或時區';
+
+  @override
+  String get timePricingPeriods => '計價時段';
+
+  @override
+  String get timePricingAdd => '新增時段';
+
+  @override
+  String get timePricingEdit => '編輯時段';
+
+  @override
+  String get timePricingRemove => '刪除時段';
+
+  @override
+  String get timePricingRemoved => '已刪除時段';
+
+  @override
+  String get timePricingInactive => '所有請求按原價計費。關閉後會保留已設定的時段。';
+
+  @override
+  String get timePricingHint => '按每次請求發出的時間計價。時段外和排除日期均按原價計費。';
+
+  @override
+  String get timePricingEmpty => '請新增至少一個時段，或關閉時段計價。';
+
+  @override
+  String get timePricingExcluded => '排除日期';
+
+  @override
+  String get timePricingExcludeHint => '點選需要全天按原價計費的日期，例如法定假日。';
+
+  @override
+  String timePricingDates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timePricingStart => '開始時間';
+
+  @override
+  String get timePricingEnd => '結束時間';
+
+  @override
+  String get timePricingNoZones => '找不到符合的時區';
+
+  @override
+  String get timePricingNextDay => '次日';
+
+  @override
+  String get timePricingNightHint => '按開始那天選擇星期，結束時間在次日。';
+
+  @override
+  String get timePricingWeekdays => '週一至週五';
+
+  @override
+  String get timePricingWeekend => '週末';
+
+  @override
+  String get timePricingFactor => '計費倍率';
+
+  @override
+  String get timePricingFactorHint => '填 2 表示按原價的兩倍計費，填 0.5 表示半價。';
+
+  @override
+  String get timePricingInvalidFactor => '請輸入不小於 0 的倍率。';
+
+  @override
+  String get timePricingSelectDay => '請至少選擇一天。';
+
+  @override
+  String get timePricingEqualTimes => '開始和結束時間不能相同。';
+
+  @override
+  String timePricingOverlap(String period) {
+    return '與 $period 重疊，請調整時間或星期。';
+  }
+
+  @override
+  String get timePricingPreview => '費用試算';
+
+  @override
+  String get timePricingTime => '請求時間';
+
+  @override
+  String get timePricingRegular => '原價';
+
+  @override
+  String get timePricingMissing => '設定模型單價後即可試算費用。';
+
+  @override
+  String timePricingSample(String input, String output) {
+    return '輸入 $input · 輸出 $output';
+  }
+
+  @override
+  String get timePricingInvalidTokens => '用量須為非負整數，快取命中不能超過輸入量。';
+
+  @override
+  String get timePricingSampleHint => '按模型標價試算，不會傳送請求或計入用量統計。';
+
+  @override
+  String get tokenUsagePriceTier => '價格檔位';
+
+  @override
+  String get tokenUsageBaseTier => '基礎檔';
 
   @override
   String get modelSpecFormCurrency => '貨幣';
@@ -43661,6 +45164,119 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get providerDetailPageModelsTab => '模型';
 
   @override
+  String get providerDetailWebsite => '官網';
+
+  @override
+  String get providerDetailBuy => '購買';
+
+  @override
+  String get providerDetailEditName => '編輯名稱';
+
+  @override
+  String get providerDetailChangeAvatar => '更換頭像';
+
+  @override
+  String get providerDetailEnabled => '已啟用';
+
+  @override
+  String get providerDetailDisabled => '已停用';
+
+  @override
+  String get providerDetailBalanceOff => '未開啟';
+
+  @override
+  String get providerDetailBalanceFailed => '查詢失敗';
+
+  @override
+  String get providerDetailConnection => '連線';
+
+  @override
+  String get providerDetailInterface => '介面';
+
+  @override
+  String get providerDetailResponsesTitle => 'Response API';
+
+  @override
+  String get providerDetailResponsesHint => '改用 /responses 介面傳送請求';
+
+  @override
+  String get providerDetailCacheKeyHint => '附加 prompt_cache_key，需供應商支援';
+
+  @override
+  String get providerDetailVertexHint => '改用區域、專案 ID 與服務帳戶 JSON 認證';
+
+  @override
+  String get providerDetailClaudeCacheHint => '呼叫 Claude 時附加 cache_control';
+
+  @override
+  String get providerDetailMultiKeyHint => '多個 Key 依負載平衡策略輪換';
+
+  @override
+  String get providerDetailMoreHint => '上下文視窗、請求預算、網路代理、自訂請求、計價';
+
+  @override
+  String get providerDetailTestHeading => '連線測試';
+
+  @override
+  String get providerDetailUntested => '尚未測試';
+
+  @override
+  String get providerDetailTestHint => '發送一次最小請求，確認 Key 和位址可用';
+
+  @override
+  String get providerDetailAwaiting => '等待供應商回應';
+
+  @override
+  String get providerDetailTestFailed => '測試失敗';
+
+  @override
+  String get providerDetailModified => '設定已修改';
+
+  @override
+  String get providerDetailRetestHint => '變更後尚未測試';
+
+  @override
+  String get providerDetailTestModel => '測試模型';
+
+  @override
+  String get providerDetailRequestDetails => '請求詳情';
+
+  @override
+  String get providerDetailResponse => '回應';
+
+  @override
+  String get providerDetailSearch => '搜尋模型';
+
+  @override
+  String providerDetailMatches(int count) {
+    return '符合 $count 個';
+  }
+
+  @override
+  String providerDetailNoMatch(String query) {
+    return '沒有名稱包含「$query」的模型';
+  }
+
+  @override
+  String providerDetailEmptyHint(String provider) {
+    return '從 $provider 取得可用模型，或手動填寫模型 ID。';
+  }
+
+  @override
+  String get providerDetailManualAdd => '手動新增';
+
+  @override
+  String get providerDetailStream => '串流';
+
+  @override
+  String providerDetailRemoved(String model) {
+    return '已移除 $model';
+  }
+
+  @override
+  String get providerDetailRestored => '已還原';
+
+  @override
   String get providerDetailPageMore => '更多';
 
   @override
@@ -43688,6 +45304,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get providerSponsorSeanAiDescription =>
       '免註冊、免填金鑰，開啟即可直接試聊 20 次！官網包月不限次數暢聊，無需計算額度；註冊、每日簽到還送大量免費額度。提供入夢、DeepSeek、Gemini、Claude 等熱門模型，陪伴創作、日常暢聊都拿手。';
+
+  @override
+  String get providerSponsorLaysoAiDescription =>
+      '一組 API Key 即可暢享 Claude、GPT、Gemini、DeepSeek、Grok、Codex 等主流 AI 模型，完全相容於 OpenAI API，並透過智慧路由輕鬆接入 Kelivo 等主流 AI 用戶端。精選模型低至官方價格 1 折以下，按用量計費，無需訂閱。註冊即送 1🍪；好友透過你的邀請註冊，雙方各得 1🍪，且好友每次儲值你都能獲得推廣佣金。';
 
   @override
   String get providerSponsorX6AiDescription =>
@@ -44826,6 +46446,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '關閉後，聊天中不再顯示思考過程卡片';
 
   @override
+  String get displaySettingsShowThinkingTranslation => '顯示思考翻譯按鈕';
+
+  @override
+  String get displaySettingsThinkingTranslationHint =>
+      '在每個思考步驟後顯示翻譯按鈕。只有點擊時才會將該步驟傳送給翻譯模型。';
+
+  @override
+  String get reasoningTranslationStart => '翻譯這段思考';
+
+  @override
+  String get reasoningTranslationCollapse => '收起譯文';
+
+  @override
+  String get reasoningTranslationExpand => '展開譯文';
+
+  @override
+  String get reasoningTranslationRetry => '重新翻譯';
+
+  @override
   String get displaySettingsPageShowToolCardsTitle => '顯示工具卡片';
 
   @override
@@ -45038,6 +46677,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get displaySettingsPageChatFontSizeTitle => '聊天字體大小';
 
   @override
+  String get displaySettingsPageCodeFontSizeTitle => '程式碼字型大小';
+
+  @override
+  String get displaySettingsPageCodeFontSizeFollow => '跟隨聊天字型大小';
+
+  @override
   String get displaySettingsPageAutoScrollEnableTitle => '自動跟隨底部';
 
   @override
@@ -45124,7 +46769,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get displaySettingsPageCodeFontTitle => '程式碼字體';
 
   @override
+  String get displaySettingsPageTerminalFontTitle => '終端機字型';
+
+  @override
   String get fontPickerChooseLocalFile => '選擇本機檔案';
+
+  @override
+  String get fontPickerImportFailed => '無法套用此字型，請選擇有效的 TTF 或 OTF 檔案。';
 
   @override
   String get desktopFontLoading => '正在載入字體…';
@@ -45559,6 +47210,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get ttsServicesVolcengineApiKeyLabel => '豆包語音 API Key';
+
+  @override
+  String get ttsServicesVolcengineApiKeyHint => '僅支援新版 X-Api-Key';
+
+  @override
+  String ttsServicesVolcengineVoice(String voice) {
+    String _temp0 = intl.Intl.selectLogic(voice, {
+      'tuanzi': '糰子',
+      'xiaotian': '小天',
+      'yunzhou': '雲舟',
+      'marcus': 'Marcus',
+      'vivi': 'Vivi',
+      'xiaohe': '小何',
+      'other': '自訂',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ttsServicesBaseUrlInvalid =>
+      '請輸入 HTTP 或 HTTPS 基礎位址，不能包含使用者名稱、密碼或 # 片段。';
+
+  @override
+  String get ttsServicesVoiceIdInvalid => '請輸入適用於所選模型的有效音色 ID。';
+
+  @override
   String get ttsServicesFieldVoiceIdLabel => '音色 ID';
 
   @override
@@ -45678,6 +47356,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ttsSettingsCacheReplayDescription => '重新播放網路語音時使用已產生的音訊，不再請求語音服務。';
 
   @override
+  String get ttsSettingsRegenerateSpeechTitle => '顯示「重新產生語音」';
+
+  @override
+  String get ttsSettingsRegenerateSpeechDescription =>
+      '在助手回覆的選單中加入此操作。重新產生語音會再次向 TTS 服務請求音訊，可能產生費用。';
+
+  @override
   String get ttsSettingsTextSelectionSection => '文字選擇';
 
   @override
@@ -45728,6 +47413,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ttsFloatingReplayTooltip => '重新播放';
+
+  @override
+  String get ttsFloatingInterrupted => '朗讀已中斷，點擊重試可從目前段落繼續。';
 
   @override
   String get ttsFloatingRewind15Tooltip => '倒退 15 秒';
@@ -46285,6 +47973,47 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get assistantEditLocalToolCalendarCreateSubtitle =>
       '在你確認後於本裝置建立日曆行程，需要授予日曆權限。';
+
+  @override
+  String get assistantEditLocalToolCalendarUpdateTitle => '編輯行程';
+
+  @override
+  String get assistantEditLocalToolCalendarUpdateSubtitle =>
+      '修改單次行程，需要日曆權限。開啟完整存取後可自動修改。';
+
+  @override
+  String get assistantEditLocalToolCalendarDeleteTitle => '刪除行程';
+
+  @override
+  String get assistantEditLocalToolCalendarDeleteSubtitle =>
+      '刪除單次行程，需要日曆權限。每次刪除都必須由你確認。';
+
+  @override
+  String get calendarApprovalTitle => '標題';
+
+  @override
+  String get calendarApprovalDescription => '備註';
+
+  @override
+  String get calendarApprovalLocation => '地點';
+
+  @override
+  String get calendarApprovalStart => '開始時間';
+
+  @override
+  String get calendarApprovalEnd => '結束時間';
+
+  @override
+  String get calendarApprovalAllDay => '全天';
+
+  @override
+  String get calendarApprovalTimed => '指定時間';
+
+  @override
+  String get calendarApprovalReminders => '提醒（提前分鐘數）';
+
+  @override
+  String get calendarApprovalEndExclusive => '不含結束日';
 
   @override
   String get assistantEditLocalToolLocationTitle => '目前位置';
@@ -51273,6 +53002,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backgroundIosEnabledDetail => '為目前任務申請背景執行時間。可另外開啟定位或靜音音訊輔助保活。';
 
   @override
+  String get backgroundContinuedProcessing => '持續背景處理';
+
+  @override
+  String get backgroundContinuedProcessingDetail =>
+      '讓 iOS 在你離開 App 後繼續執行對話與工具呼叫。你可以從系統進度卡片停止這些任務，執行時間長短由 iOS 決定。';
+
+  @override
   String get backgroundNotifications => '任務通知';
 
   @override
@@ -52625,6 +54361,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get markdownCodeLabel => '程式碼';
+
+  @override
+  String get markdownFullScreen => '全螢幕';
+
+  @override
+  String get markdownReaderRotate => '旋轉檢視';
+
+  @override
+  String get markdownReaderFitWidth => '符合寬度';
+
+  @override
+  String get markdownReaderZoomIn => '放大';
+
+  @override
+  String get markdownReaderZoomOut => '縮小';
+
+  @override
+  String get markdownReaderActualSize => '實際大小';
 
   @override
   String get markdownDetailsLabel => '詳情';
@@ -56251,17 +58005,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '要從此裝置刪除這張圖片嗎？下方列出的對話會保留訊息，但圖片將無法再檢視或傳送。';
 
   @override
-  String get storageAttachmentImageRetained => '已保留圖片。其使用情況已變更，或仍有其他功能需要使用它。';
+  String get storageAttachmentRetained => '已保留附件。它的使用情況已變更，或仍有其他功能需要它。';
 
   @override
   String get storageAttachmentImageDeleted => '圖片已刪除';
+
+  @override
+  String get storageAttachmentFileDeleted => '檔案已刪除';
+
+  @override
+  String get storageAttachmentDeleting => '正在刪除附件…';
+
+  @override
+  String get storageAttachmentFilesCleanupHint =>
+      '勾選檔案可批次刪除，包括對話中的附件。僅清理未使用的檔案可點「清理未使用」。';
 
   @override
   String get storageAttachmentImagesCleanupHint =>
       '選取照片以刪除。點選照片下方的對話名稱可查看原始訊息。';
 
   @override
-  String get storageImagesShowUsage => '使用詳情';
+  String get storageAttachmentShowUsage => '使用情況';
 
   @override
   String storageImagesConfirmRemoval(int count, int chats) {
@@ -56280,17 +58044,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String storageImagesKeptCount(int count) {
+  String storageFilesConfirmRemoval(int count, int chats) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已選取的圖片中有 $count 張會保留。',
+      other: '$count 個本機檔案',
     );
-    return '$_temp0';
+    String _temp1 = intl.Intl.pluralLogic(
+      chats,
+      locale: localeName,
+      other: '涉及 $chats 個對話，原檔案位置將顯示「檔案已刪除」，檔名和聊天文字會保留。',
+      zero: '這些檔案未被對話使用。',
+    );
+    return '刪除 $_temp0？$_temp1';
   }
 
   @override
-  String get storageAttachmentImageCopiesPending => '圖片已刪除，Kelivo 稍後會重試清理會話副本。';
+  String storageAttachmentKeptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個',
+    );
+    return '選取的附件中有 $_temp0會保留。';
+  }
+
+  @override
+  String get storageAttachmentCopiesPending => '附件已刪除，Kelivo 稍後會重試清理對話副本。';
 
   @override
   String get storageAttachmentImageFrozen =>
@@ -57424,6 +59204,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '每邊須為 16 的倍數且不超過 3840 像素，總像素最多 8,294,400。寬高比須介於 1:3 和 3:1 之間，靜態圖片至少需要 655,360 像素。';
 
   @override
+  String get creationInvalidImageDimensions => '寬和高都應為正整數，例如 1536×864。';
+
+  @override
   String get creationExtraHighQuality => '超高';
 
   @override
@@ -57455,6 +59238,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creationQuality => '品質';
+
+  @override
+  String get creationStandardQuality => '標準';
+
+  @override
+  String get creationHdQuality => '高畫質';
 
   @override
   String get creationLowQuality => '低';
@@ -57494,6 +59283,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creationMaxPerRequestHelp => '超過此數量時會拆成多次請求，結果放在同一組。';
+
+  @override
+  String get creationSplitLayers => '圖層拆解';
+
+  @override
+  String get creationLayerCount => '期望層數';
+
+  @override
+  String get creationLayerHelp =>
+      '請新增一張參考圖。模型會在一次請求中回傳背景和透明 PNG 圖層。實際層數可能有差異，每層可能單獨計費。';
+
+  @override
+  String get creationLayerPrompt => '選填，描述你想單獨拆出的元素';
+
+  @override
+  String get creationGeminiCountHelp =>
+      'Gemini 一次可能回傳多張圖片。Kelivo 會全部保留，累計達到所選張數後停止請求。';
 
   @override
   String get creationReferenceLimit => '參考圖';
@@ -57947,6 +59753,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creationLocalToolTitle => '圖像生成';
+
+  @override
+  String get creationToolDefaultsHelp => '以下預設參數僅用於目前助手和生圖模型。對話中指定的參數只對當次生效。';
 
   @override
   String get creationLocalToolHelp => '讓助手在對話裡畫圖或改圖，使用「預設模型」裡的生圖模型。';
@@ -58487,6 +60296,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get appUpdateWhatsNew => '看看更新了什麼';
 
   @override
+  String get appUpdateNotesAction => '更新內容';
+
+  @override
   String appUpdateNotes(String version) {
     return 'Kelivo $version 更新內容';
   }
@@ -58583,10 +60395,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get tokenUsageConversationTotals => '目前話題累計';
+
+  @override
   String get tokenUsageConversationCost => '對話累計費用';
 
   @override
   String get tokenUsagePricedConversationCost => '對話累計費用（僅已計價）';
+
+  @override
+  String get tokenUsagePricedCost => '費用（僅已計價）';
+
+  @override
+  String get tokenUsageShowConversationTokens => '在用量詳情中顯示話題累計 Token';
 
   @override
   String get tokenUsageShowConversationCost => '在使用量詳情中顯示對話累計費用';
@@ -58622,6 +60443,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tokenUsageRequestsHint => '請求次數只在一次回覆有多次請求時出現。';
+
+  @override
+  String get tokenUsageEnglishFooter => '用量行使用英文';
+
+  @override
+  String get tokenUsageEnglishFooterHint => '僅影響每則回覆下方的用量行，詳細資料仍跟隨應用程式語言。';
 
   @override
   String get tokenUsageMultiRequest => '多次請求的回覆';
@@ -58930,7 +60757,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get appControlAskTitle => '先問你';
 
   @override
-  String get appControlAskBody => '刪除、替換密鑰、更換位址、設定本機 MCP 命令、設定排程任務及批次修改會請求批准。';
+  String get appControlAskBody =>
+      '刪除、替換金鑰、更換位址、設定本機 MCP 命令、設定排程任務、提高子任務執行上限及批次修改會請求核准。';
 
   @override
   String get appControlLimitsTitle => '權限範圍之外';
@@ -59028,4 +60856,193 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get appControlUndoHistoryFailed => '已復原變更，但聊天無法儲存更新後的步驟。';
+
+  @override
+  String get toolApprovalFullAccessScope => '除刪除行程外，主對話和所有子任務的待審批請求都會通過。';
+
+  @override
+  String get appControlSubagentLimit => '提高上限會影響所有助手，可能增加模型費用。';
+
+  @override
+  String get subagentDelegation => '委派';
+
+  @override
+  String get subagentEnable => '允許委派子任務';
+
+  @override
+  String get subagentEnableHelp => '把獨立任務交給子代理，並收回結論。';
+
+  @override
+  String get subagentEligible => '可被委派';
+
+  @override
+  String get subagentRole => '作為子代理';
+
+  @override
+  String get subagentEligibleHelp => '允許其他助手將任務交給它，也可以用 @ 點名。';
+
+  @override
+  String get subagentDescriptionHelp => '協助其他助理判斷何時委派。';
+
+  @override
+  String get subagentRoster => '可用的子代理';
+
+  @override
+  String get subagentRosterEmpty => '請至少選擇一個子代理以使用委派功能。';
+
+  @override
+  String get subagentGeneral => '通用子代理';
+
+  @override
+  String get subagentGeneralHelp => '沿用目前模型和工具';
+
+  @override
+  String get subagentDescription => '簡介';
+
+  @override
+  String get subagentDescriptionHint => '這個助理適合處理哪些任務？';
+
+  @override
+  String get subagentRunSettings => '所有助手共用的執行設定';
+
+  @override
+  String subagentGroupWorking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個子任務',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subagentGenerate => '根據提示詞生成';
+
+  @override
+  String get subagentConcurrency => '同時執行';
+
+  @override
+  String get subagentRounds => '每次執行的請求輪數上限';
+
+  @override
+  String get subagentRoundsHelp =>
+      '多輪任務會預留最後一輪用於回報結果。達到上限後，主助手可以繼續該任務一次，請求輪數重新計算。';
+
+  @override
+  String get subagentModelChoices => '可指定的模型';
+
+  @override
+  String get subagentModelChoicesHelp =>
+      '主助手只能指定這裡選取的模型。留空時，通用子代理跟隨目前對話，其他助手則使用各自的預設模型。';
+
+  @override
+  String subagentModelChoicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已選 $count 個',
+      zero: '未指定',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modelSelectSheetClearSelection => '清空';
+
+  @override
+  String get modelSelectSheetSelected => '已選';
+
+  @override
+  String get subagentPlanning => '正在拆分任務';
+
+  @override
+  String subagentGroup(int count) {
+    return '委派了 $count 個子任務';
+  }
+
+  @override
+  String get subagentQueued => '排隊中';
+
+  @override
+  String get subagentRunning => '正在處理';
+
+  @override
+  String get subagentApproval => '等待核准';
+
+  @override
+  String get subagentCompleted => '已完成';
+
+  @override
+  String get subagentFailed => '失敗';
+
+  @override
+  String subagentFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個失敗',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subagentStopped => '已停止';
+
+  @override
+  String get subagentInterrupted => '已中斷';
+
+  @override
+  String get subagentLimit => '已達上限';
+
+  @override
+  String get subagentStop => '停止子任務';
+
+  @override
+  String get subagentContinue => '繼續子任務並向主助手匯報';
+
+  @override
+  String get subagentFollowUp => '接著問子代理';
+
+  @override
+  String get subagentSteer => '補充要求';
+
+  @override
+  String get subagentPromote => '轉為獨立對話';
+
+  @override
+  String subagentBackground(int count) {
+    return '$count 個背景子任務';
+  }
+
+  @override
+  String get subagentReport => '子代理報告';
+
+  @override
+  String get subagentReportReady => '子代理的結果已就緒。';
+
+  @override
+  String get subagentNotificationHelp => '離開當前對話後，後台子任務完成時通知你。';
+
+  @override
+  String get subagentBrief => '任務說明';
+
+  @override
+  String get subagentMention => '交給子代理';
+
+  @override
+  String get subagentGone => '這個子任務已移除。';
+
+  @override
+  String get subagentContinuePrompt => '請從已有進度繼續完成子任務，並交回結論。';
+
+  @override
+  String get subagentUsagePurpose => '子任務';
+
+  @override
+  String subagentQueueAhead(int count) {
+    return '排隊中 · 前面還有 $count 個';
+  }
+
+  @override
+  String get subagentSend => '傳送指示';
 }

@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:Kelivo/core/models/model_spec.dart';
+import 'package:Kelivo/core/models/context_price_tier.dart';
 import 'package:Kelivo/core/models/provider_oauth.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/services/api/reasoning/reasoning_dialects.dart';
@@ -170,6 +171,13 @@ void main() {
             costInput: input,
             costOutput: input * 4,
             costCacheRead: input / 10,
+            costTiers: [
+              ContextPriceTier(
+                threshold: 100000,
+                input: input * 2,
+                output: input * 8,
+              ),
+            ],
           );
       catalog.debugSetData(
         ModelCatalogData(
@@ -214,6 +222,12 @@ void main() {
         expect(resolved.spec.pricing?.input, 0.15, reason: baseUrl);
         expect(resolved.spec.pricing?.output, 0.6, reason: baseUrl);
         expect(resolved.spec.pricing?.cacheRead, 0.015, reason: baseUrl);
+        expect(
+          resolved.spec.pricing!.tiers.single.threshold,
+          100000,
+          reason: baseUrl,
+        );
+        expect(resolved.spec.pricing!.tiers.single.input, 0.3, reason: baseUrl);
         expect(resolved.sources[ModelSpecField.pricing], SpecSource.catalog);
       }
 
@@ -980,6 +994,41 @@ void main() {
       },
     );
 
+    test('Helium sends thinking levels in the selected API format', () {
+      const request = ReasoningRequest(ReasoningLevel.xhigh);
+      final compatible = _openai().copyWith(
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+      );
+      expect(
+        applyReasoning(
+          {},
+          resolver.spec(compatible, 'gemini-helium'),
+          request,
+          transport: ReasoningTransport.chatCompletions,
+        ),
+        {'reasoning_effort': 'xhigh'},
+      );
+      final router = _openai().copyWith(
+        baseUrl: 'https://openrouter.ai/api/v1',
+      );
+      expect(
+        resolver.spec(router, 'google/gemini-helium').reasoning.dialect,
+        ReasoningDialect.openrouterReasoning,
+      );
+    });
+
+    test('catalog and native Helium requests agree on tagged IDs', () {
+      for (final id in ['[times] gemini-helium', 'gemini-helium[1m]']) {
+        final resolved = resolver.resolve(_google(), id);
+        expect(resolved.catalog?.model.id, 'gemini-helium');
+        expect(
+          resolved.spec.reasoning.dialect,
+          ReasoningDialect.geminiThinkingLevel,
+        );
+        expect(resolved.spec.reasoning.defaultLevel, ReasoningLevel.high);
+      }
+    });
+
     test(
       'gemini-3-pro-preview keeps guesser levels when options are empty',
       () {
@@ -1374,6 +1423,7 @@ ModelCatalogData _catalogData() {
       'google': _provider(
         'google',
         models: [
+          _model('gemini-helium', reasoning: true, tool: true),
           _model(
             'gemini-2.5-pro',
             reasoning: true,

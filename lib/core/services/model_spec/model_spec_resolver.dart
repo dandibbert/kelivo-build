@@ -1,8 +1,12 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../models/model_spec.dart';
 import '../../models/provider_oauth.dart';
 import '../../providers/settings_provider.dart';
+import '../../utils/provider_url.dart';
 import '../media/fal_model_catalog.dart';
 import '../media/gemini_media_models.dart';
 import '../media/ark_media_models.dart';
@@ -16,6 +20,77 @@ import 'model_defaults_guesser.dart';
 import 'model_list_metadata_cache.dart';
 import 'ollama_model_service.dart';
 import 'vendor_defaults.dart';
+
+/// Responses media support depends on both the upstream model and the
+/// connection. In particular, Codex accepts audio but rejects video_read.
+enum ResponsesMediaSupport {
+  none,
+  manualAudio,
+  audio,
+  audioAndVideo;
+
+  static final _astra = RegExp(r'^gpt-6\.3-astra(?:-\d{4}-\d{2}-\d{2})?$');
+
+  static bool isAstra(String upstreamId) => _astra.hasMatch(upstreamId);
+
+  static ResponsesMediaSupport resolve(
+    ProviderConfig config,
+    String upstreamId,
+  ) {
+    if (config.useResponseApi != true ||
+        !isAstra(upstreamId) ||
+        config.kind != ProviderKind.openai) {
+      return none;
+    }
+    if (config.oauthProvider == OAuthProvider.chatgpt) return audio;
+    if (config.isOAuth) return none;
+    final uri = Uri.tryParse(config.baseUrl);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment) {
+      return none;
+    }
+    if (uri.host != 'api.openai.com') return manualAudio;
+    return uri.port == 443 && (uri.path == '/v1' || uri.path == '/v1/')
+        ? audioAndVideo
+        : none;
+  }
+
+  // An old audio checkbox or a change of endpoint must not authorize sending
+  // recordings from chat history. Keep the URL itself out of model overrides.
+  static const consentKey = 'responsesAudioConsent';
+
+  static String consentScope(ProviderConfig config, String upstreamId) {
+    final endpoint = Uri.parse(resolveRequestUrl(config)).toString();
+    return sha256
+        .convert(utf8.encode(jsonEncode([config.id, endpoint, upstreamId])))
+        .toString();
+  }
+
+  static ModelSpecOverride applyConsent(
+    ProviderConfig config,
+    String modelKey,
+    ModelSpecOverride override,
+  ) {
+    final upstream = override.apiModelId ?? modelKey;
+    final requiredScope =
+        override.input?.contains(Modality.audio) == true &&
+            resolve(config, upstream) == manualAudio
+        ? consentScope(config, upstream)
+        : null;
+    if (override.extra[consentKey] == requiredScope) return override;
+
+    // Drop both fields together. A relay grant cannot become an ordinary
+    // audio override when the provider switches protocols.
+    return override.copyWith(
+      input: override.input?.where((m) => m != Modality.audio).toList(),
+      extra: {...override.extra}..remove(consentKey),
+    );
+  }
+}
 
 enum SpecSource {
   override,
@@ -233,7 +308,15 @@ class ModelSpecResolver {
     required Object? rawOverride,
   }) {
     final ov = rawOverride is Map
-        ? ModelSpecOverride.fromJson(rawOverride)
+        ? VendorDefaults.effectiveOverride(
+            cfg,
+            modelKey,
+            ResponsesMediaSupport.applyConsent(
+              cfg,
+              modelKey,
+              ModelSpecOverride.fromJson(rawOverride),
+            ),
+          )
         : const ModelSpecOverride();
     final upstreamId = ov.apiModelId ?? modelKey;
     final upstreamMatch = _catalog.lookup(cfg, upstreamId);
@@ -534,12 +617,23 @@ class ModelSpecResolver {
       cfg.id,
       explicitType: cfg.providerType,
     );
+    if (kind == ProviderKind.openai && cfg.useResponseApi == true) {
+      final support = ResponsesMediaSupport.resolve(cfg, modelId);
+      return [
+        for (final modality in input)
+          if (modality != Modality.audio && modality != Modality.video)
+            modality,
+        if (support == ResponsesMediaSupport.audio ||
+            support == ResponsesMediaSupport.audioAndVideo)
+          Modality.audio,
+        if (support == ResponsesMediaSupport.audioAndVideo) Modality.video,
+      ];
+    }
     final pdfOnly =
         kind == ProviderKind.claude ||
         (kind == ProviderKind.google &&
             cfg.vertexAI == true &&
-            modelId.toLowerCase().startsWith('claude-')) ||
-        (kind == ProviderKind.openai && cfg.useResponseApi == true);
+            modelId.toLowerCase().startsWith('claude-'));
     final officialOpenAi =
         kind == ProviderKind.openai &&
         Uri.tryParse(cfg.baseUrl)?.host.toLowerCase() == 'api.openai.com';
@@ -996,6 +1090,7 @@ class ModelSpecResolver {
       output: model.costOutput,
       cacheRead: model.costCacheRead,
       cacheWrite: model.costCacheWrite,
+      tiers: model.costTiers,
     );
   }
 

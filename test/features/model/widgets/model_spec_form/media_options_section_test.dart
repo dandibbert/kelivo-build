@@ -48,6 +48,44 @@ Future<ModelSpecFormController> _showMediaOptions(
 
 void main() {
   testWidgets(
+    'Nano Banana 3 exposes native options and explains the variable image count',
+    (tester) async {
+      const id = 'nano-banana-3';
+      final form = await _showMediaOptions(
+        tester,
+        ProviderConfig.defaultsFor('Gemini').copyWith(models: [id]),
+        id,
+      );
+      expect(find.text('Auto · Gemini generateContent'), findsOneWidget);
+      expect(find.text('8K'), findsOneWidget);
+      expect(find.text('PNG'), findsOneWidget);
+      expect(find.text('JPEG'), findsOneWidget);
+      expect(find.text('WEBP'), findsNothing);
+      expect(find.textContaining('Gemini may return'), findsOneWidget);
+      expect(find.text('Maximum per request'), findsNothing);
+      // Only the reference image limit has a stepper.
+      expect(find.widgetWithIcon(IosIconButton, Lucide.Plus), findsOneWidget);
+      await tester.ensureVisible(find.text('8K'));
+      await tester.tap(find.text('8K'));
+      await tester.pump();
+      expect(form.mediaCapabilities.sizes, ['1K', '2K', '4K']);
+      await tester.tap(find.text('8K'));
+      await tester.pump();
+      expect(form.media.sizes, contains('8K'));
+      form.setApiModelId('gemini-nano-banana-2.1');
+      await tester.pump();
+      expect(find.text('8K'), findsNothing);
+      expect(form.mediaCapabilities.sizes, ['1K', '2K', '4K']);
+      form.setMediaValue('protocol', MediaApiProtocol.openAiImage.name);
+      await tester.pump();
+      expect(find.textContaining('Gemini may return'), findsNothing);
+      expect(find.text('Maximum per request'), findsOneWidget);
+      expect(find.widgetWithIcon(IosIconButton, Lucide.Plus), findsNWidgets(2));
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
+  );
+
+  testWidgets(
     'an unlisted ModelScope image model can save a limit from zero to sixteen',
     (tester) async {
       const id = 'community/qwen-image-edit-2511-custom';
@@ -130,6 +168,44 @@ void main() {
   );
 
   for (final desktop in [true, false]) {
+    testWidgets(
+      'the video protocol picker saves a relay choice on ${desktop ? "desktop" : "mobile"}',
+      (tester) async {
+        final id = desktop ? 'kling-video-v4-flash' : 'MiniMax-H3';
+        final protocol = desktop
+            ? MediaApiProtocol.klingVideo
+            : MediaApiProtocol.miniMaxVideo;
+        final cfg = ProviderConfig.defaultsFor(
+          'OpenAI',
+        ).copyWith(baseUrl: 'https://relay.example/v1', models: [id]);
+        final controller = await _showMediaOptions(tester, cfg, id);
+        await tester.tap(find.textContaining('Auto · OpenAI Videos'));
+        await tester.pumpAndSettle();
+        expect(find.text('Kling /kling/v1/videos'), findsOneWidget);
+        expect(find.text('MiniMax H3 /minimax/v2'), findsOneWidget);
+        final option = find.text(protocol.label);
+        await tester.ensureVisible(option);
+        await tester.tap(option);
+        await tester.pumpAndSettle();
+        expect(controller.mediaProtocol, protocol);
+        expect(controller.hasMediaModelData, isTrue);
+        expect(
+          controller.mediaCapabilities.resolutions,
+          desktop ? ['720p'] : ['768p', '2K'],
+        );
+        final settings = tester
+            .element(find.byType(MediaOptionsSection))
+            .read<SettingsProvider>();
+        await settings.setProviderConfig(cfg.id, cfg);
+        expect(await controller.save(settings), isTrue);
+        final saved = settings.getProviderConfig(cfg.id).modelOverrides[id];
+        expect(MediaModelOverrides.fromModelOverride(saved).protocol, protocol);
+      },
+      variant: TargetPlatformVariant({
+        desktop ? TargetPlatform.windows : TargetPlatform.iOS,
+      }),
+    );
+
     testWidgets(
       'selecting an image protocol in the ${desktop ? "desktop dropdown" : "mobile sheet"}',
       (tester) async {

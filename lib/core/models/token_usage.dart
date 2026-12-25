@@ -1,4 +1,11 @@
 class TokenUsage {
+  /// Dispatch instant for a priced request. Aggregates have no single instant.
+  final int? dispatchedAtMicros;
+
+  DateTime? get dispatchedAt => dispatchedAtMicros == null
+      ? null
+      : DateTime.fromMicrosecondsSinceEpoch(dispatchedAtMicros!, isUtc: true);
+
   /// Total input, including cache reads and cache writes.
   int get promptTokens => _promptTokens ?? 0;
 
@@ -8,6 +15,32 @@ class TokenUsage {
   int get reasoningTokens => _reasoningTokens ?? 0;
   int get cacheWriteTokens => _cacheWriteTokens ?? 0;
   int get totalTokens => _totalTokens ?? promptTokens + completionTokens;
+
+  bool get hasOnlyTotal =>
+      promptTokens == 0 && completionTokens == 0 && totalTokens > 0;
+
+  /// A two-request reply can be split exactly using its final request. Older
+  /// messages may not have saved any other request boundaries.
+  List<TokenUsage>? splitPair(TokenUsage? last) {
+    if (last == null || last.hasOnlyTotal || hasOnlyTotal) return null;
+    final first = TokenUsage(
+      promptTokens: promptTokens - last.promptTokens,
+      completionTokens: completionTokens - last.completionTokens,
+      cachedTokens: cachedTokens - last.cachedTokens,
+      cacheWriteTokens: cacheWriteTokens - last.cacheWriteTokens,
+      reasoningTokens: reasoningTokens - last.reasoningTokens,
+    );
+    if (first.promptTokens < 0 ||
+        first.completionTokens < 0 ||
+        first.cachedTokens < 0 ||
+        first.cacheWriteTokens < 0 ||
+        first.totalTokens <= 0 ||
+        last.totalTokens <= 0 ||
+        totalTokens > first.totalTokens + last.totalTokens) {
+      return null;
+    }
+    return [first, last];
+  }
 
   // Null means absent from a partial update; zero is a reported value.
   final int? _promptTokens;
@@ -26,6 +59,7 @@ class TokenUsage {
       _totalTokens != null;
 
   const TokenUsage({
+    this.dispatchedAtMicros,
     this._promptTokens,
     this._completionTokens,
     this._cachedTokens,
@@ -35,6 +69,7 @@ class TokenUsage {
   });
 
   TokenUsage copyWith({
+    int? dispatchedAtMicros,
     int? promptTokens,
     int? completionTokens,
     int? cachedTokens,
@@ -44,6 +79,7 @@ class TokenUsage {
   }) {
     return merge(
       TokenUsage(
+        dispatchedAtMicros: dispatchedAtMicros,
         promptTokens: promptTokens,
         completionTokens: completionTokens,
         cachedTokens: cachedTokens,
@@ -79,6 +115,7 @@ class TokenUsage {
     final splitUpdated =
         other._promptTokens != null || other._completionTokens != null;
     return TokenUsage(
+      dispatchedAtMicros: other.dispatchedAtMicros ?? dispatchedAtMicros,
       promptTokens: prompt,
       completionTokens: completion,
       cachedTokens: other._cachedTokens ?? _cachedTokens,
@@ -93,6 +130,7 @@ class TokenUsage {
   TokenUsage asSnapshot() {
     final split = withInferredSplit();
     return TokenUsage(
+      dispatchedAtMicros: dispatchedAtMicros,
       promptTokens: split.promptTokens,
       completionTokens: split.completionTokens,
       cachedTokens: cachedTokens,
@@ -114,6 +152,7 @@ class TokenUsage {
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
+      if (dispatchedAtMicros != null) 'dispatchedAtMicros': dispatchedAtMicros,
       if (_promptTokens != null) 'promptTokens': _promptTokens,
       if (_completionTokens != null) 'completionTokens': _completionTokens,
       if (_cachedTokens != null) 'cachedTokens': _cachedTokens,
@@ -132,7 +171,12 @@ class TokenUsage {
       return null;
     }
 
+    final instant = read('dispatchedAtMicros');
     return TokenUsage(
+      dispatchedAtMicros:
+          instant != null && instant >= 0 && instant < 8640000000000000000
+          ? instant
+          : null,
       promptTokens: read('promptTokens'),
       completionTokens: read('completionTokens'),
       cachedTokens: read('cachedTokens'),
@@ -141,4 +185,11 @@ class TokenUsage {
       totalTokens: read('totalTokens'),
     );
   }
+
+  static List<TokenUsage> decodeList(Object? raw) => raw is List
+      ? [
+          for (final item in raw)
+            if (item is Map<String, dynamic>) TokenUsage.fromJson(item),
+        ]
+      : const [];
 }
