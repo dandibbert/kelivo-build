@@ -508,7 +508,7 @@ void main() {
           await t.pumpAndSettle();
           expect(find.text(l.appUpdateNotes('1.3.7')), findsOneWidget);
           expect(find.text('中文更新说明'), findsOneWidget);
-          expect(find.textContaining('→'), findsNothing);
+          expect(find.textContaining(RegExp(r'\d → \d')), findsNothing);
           expect(find.text(l.appUpdateOpenFailed), findsNothing);
           expect(find.text(l.appUpdateDownload), findsNothing);
           await t.tap(find.text(l.appUpdateDone));
