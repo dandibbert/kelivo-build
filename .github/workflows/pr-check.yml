@@ -9,7 +9,7 @@ on:
 
 jobs:
   checks:
-    name: Analyze / Test / L10n / Format
+    name: Analyze / L10n / Format / Markstream
     runs-on: ubuntu-latest
 
     steps:
@@ -75,10 +75,6 @@ jobs:
       - name: dart analyze (app and development tools)
         run: dart analyze --fatal-infos lib test integration_test tool
 
-      - name: flutter test
-        timeout-minutes: 30
-        run: flutter test --concurrency=4 --reporter expanded
-
       - name: dart analyze (markstream)
         working-directory: dependencies/markstream
         run: dart analyze --fatal-infos
@@ -87,3 +83,38 @@ jobs:
         working-directory: dependencies/markstream
         timeout-minutes: 10
         run: flutter test --concurrency=4 --reporter expanded
+
+  test:
+    name: Test (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get --enforce-lockfile
+
+      # Split by file: --total-shards still compiles every file in each shard.
+      # Timing-sensitive tests fail when the runner is oversubscribed.
+      - name: flutter test
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          set -euo pipefail
+          find test -name '*_test.dart' | LC_ALL=C sort \
+            | awk -v shard=${{ matrix.shard }} 'NR % 4 == shard - 1' > "$RUNNER_TEMP/tests.txt"
+          mapfile -t files < "$RUNNER_TEMP/tests.txt"
+          echo "Running ${#files[@]} test files"
+          flutter test --concurrency=2 --reporter expanded "${files[@]}"
