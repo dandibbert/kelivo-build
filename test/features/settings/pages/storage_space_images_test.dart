@@ -984,6 +984,12 @@ void main() {
           find.widgetWithText(IosTileButton, '删除').hitTestable().last,
         );
         await _until(tester, () => find.text('共 0 项').evaluate().isNotEmpty);
+        // The spinner stays until the usage recheck's file I/O finishes, which
+        // pumpAndSettle cannot drive.
+        await _until(
+          tester,
+          () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
+        );
         expect(find.text('工具图片'), findsOneWidget);
         expect(find.text('头像与背景'), findsOneWidget);
         AppSnackBarManager().dismissAll();
